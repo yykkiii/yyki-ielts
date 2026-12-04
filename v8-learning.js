@@ -21,6 +21,7 @@ const read=readingSets.flatMap(r=>r.qs.map(q=>({q,r}))).find(x=>x.q[0]===e.q);
 const gram=coachLessons.find(l=>l[3]===e.q);const basic=quizzes.find(l=>l[0]===e.q);
 const answer=read?read.q[1][read.q[2]]:gram?gram[4][gram[5]]:basic?basic[1][basic[2]]:e.expected;
 if(read){let d=document.createElement('details');d.innerHTML='<summary>阅读原文</summary>';let p=document.createElement('p');p.textContent=read.r.text;d.append(p);root.append(d)}
+if(e.kind==='高清听写'){const a=atlas.find(x=>x[7]===e.expected||x[9]===e.expected);if(a){let b=document.createElement('button');b.textContent='🔊 重听高清原句';b.onclick=()=>window.yykiPlay?.(e.expected,'review');root.append(b)}}
 if(e.kind==='听力'){let sentence=listenSets.flatMap(s=>s[1]).find(x=>x[0].replace(x[1],'____')===e.q);if(sentence){let b=document.createElement('button');b.textContent='🔊 重听原句';b.onclick=()=>window.yykiPlay?.(sentence[0],'review');root.append(b)}}
 let input=document.createElement('input');input.placeholder='重新输入答案';root.append(input);
 let b=document.createElement('button');b.className='primary';b.textContent='提交复习';root.append(b);let out=document.createElement('p');out.setAttribute('role','status');root.append(out);let next=document.createElement('button');next.textContent='继续下一题';next.hidden=true;root.append(next);
