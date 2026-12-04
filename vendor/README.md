@@ -1,0 +1,3 @@
+# eSpeak speech synthesis
+
+`speakGenerator.js` is the unmodified prebuilt generator from kripken/speak.js, commit `9c6f642f7d78bab51d16b2e8b79cdf205643ec35` (blob `614ed99fdecee1c4611cea5414623af169d8fe3d`), under GNU GPL. Corresponding upstream source and build files: https://github.com/kripken/speak.js/tree/9c6f642f7d78bab51d16b2e8b79cdf205643ec35 ; source archive: https://github.com/kripken/speak.js/archive/9c6f642f7d78bab51d16b2e8b79cdf205643ec35.zip . The separate worker adapter is also GPL-3.0-or-later. This engine generates synthetic English WAV audio locally; it is not an IELTS recording. No user learning records are uploaded.
