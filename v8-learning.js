@@ -457,7 +457,7 @@ async function generate(){
 }
 $('v88Generate').onclick=generate;
 document.addEventListener('click',e=>{if(e.target.closest?.('#pronounce,#v84Right-play,#v7Example,#v8Details button,#lPlay,#v8ListenPlay,#v8ListenSlow,#v8ListenNormal,#v7Replay,#v7Slow,#v7TestSound,#v7Spell,#sRecord')){if(building)cancel('已暂停随身听生成，以便使用其他音频。');if(!audio.paused)audio.pause()}});
-window.addEventListener('pagehide',()=>{if(building)cancel();if(url)URL.revokeObjectURL(url)});
+window.addEventListener('pagehide',e=>{if(building)cancel();if(!e.persisted&&url)URL.revokeObjectURL(url)});
 refreshSources();
 window.yykiV88={monoPCM,buildWav,getPool,selection};
 })();
