@@ -15,25 +15,50 @@ const oldRate=rate;rate=function(good){const w=current;if(!good&&w&&!$('ratings'
 const oldAdd=addError;addError=function(kind,q,answer,expected){oldAdd(kind,q,answer,expected);let e=(db.labErrors||[]).find(x=>x.key===kind+'|'+q);if(e){e.due=today;e.stage=0;e.misses=(e.misses||0)+1;e.done=false;save();refreshDue()}};
 function dueErrors(){return (db.labErrors||[]).filter(e=>!e.done&&(!e.due||e.due<=today)).sort((a,b)=>(b.misses||0)-(a.misses||0))}
 const norm=s=>String(s||'').toLowerCase().trim().replace(/[’]/g,"'").replace(/[.,!?]+$/,'').replace(/\s+/g,' ');
-let rv=null,rvPos=0;
-function retryError(root){root.replaceChildren();const queue=dueErrors();if(!queue.length){root.textContent='今天没有到期错题。继续学习，答错会自动加入。';return}rv=queue[0];const e=rv;let h=document.createElement('h3');h.textContent=e.kind==='高清听写'?'高清听写 · 重听整句':e.kind+' · '+e.q;root.append(h);let prompt=document.createElement('p');prompt.textContent='先独立重答，不能直接看参考答案。';root.append(prompt);
-const read=readingSets.flatMap(r=>r.qs.map(q=>({q,r}))).find(x=>x.q[0]===e.q);
-const gram=coachLessons.find(l=>l[3]===e.q);const basic=quizzes.find(l=>l[0]===e.q);
-const answer=read?read.q[1][read.q[2]]:gram?gram[4][gram[5]]:basic?basic[1][basic[2]]:e.expected;
-if(read){let d=document.createElement('details');d.innerHTML='<summary>阅读原文</summary>';let p=document.createElement('p');p.textContent=read.r.text;d.append(p);root.append(d)}
-if(e.kind==='高清听写'){const a=atlas.find(x=>x[7]===e.expected||x[9]===e.expected);if(a){let b=document.createElement('button');b.textContent='🔊 重听高清原句';b.onclick=()=>window.yykiPlay?.(e.expected,'review');root.append(b)}}
-if(e.kind==='听力'){let sentence=listenSets.flatMap(s=>s[1]).find(x=>x[0].replace(x[1],'____')===e.q);if(sentence){let b=document.createElement('button');b.textContent='🔊 重听原句';b.onclick=()=>window.yykiPlay?.(sentence[0],'review');root.append(b)}}
-let input=document.createElement('input');input.placeholder='重新输入答案';root.append(input);
-let b=document.createElement('button');b.className='primary';b.textContent='提交复习';root.append(b);let out=document.createElement('p');out.setAttribute('role','status');root.append(out);let next=document.createElement('button');next.textContent='继续下一题';next.hidden=true;root.append(next);
-const choices=read?read.q[1]:gram?gram[4]:basic?basic[1]:null;if(choices){input.hidden=true;for(let c of choices){let a=document.createElement('button');a.textContent=c;a.onclick=()=>{input.value=c;b.click()};root.insertBefore(a,b)}b.hidden=true}
-b.onclick=()=>{if(!input.value.trim()||next.hidden===false)return;let ok=norm(input.value)===norm(answer);let stage=ok?Math.min(3,(e.stage||0)+1):0;e.stage=stage;e.due=addDays(today,ok?[0,1,3,7][stage]:1);e.done=ok&&stage===3;if(!ok)e.misses=(e.misses||0)+1;e.lastReview=today;out.textContent=(ok?'正确！':'参考答案：'+answer)+' · 下次复习 '+e.due+(read?' · '+read.q[3]:'');next.hidden=false;save();refreshDue()};next.onclick=()=>retryError(root)}
-const dueCard=document.createElement('div');dueCard.className='card';dueCard.innerHTML='<h3>今日错题复习</h3><p id="v8Due"></p><button class="primary" id="v8Retry">开始复习</button><div id="v8RetryBody" hidden style="margin-top:12px"></div>';const quick=$('quickGrid')?.closest('.card');if(quick)quick.after(dueCard);else $('today').prepend(dueCard);
+
+function retryError(root){
+ root.replaceChildren();const queue=dueErrors();if(!queue.length){root.textContent='今天的到期错题已完成。';return}
+ const e=queue[0];let submitted=false;
+ const make=(tag,txt)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;return el};
+ const button=(txt,fn,primary=false)=>{const el=make('button',txt);el.type='button';if(primary)el.className='primary';el.onclick=fn;return el};
+ const read=readingSets.flatMap(r=>r.qs.map(q=>({q,r}))).find(x=>x.q[0]===e.q);
+ const gram=coachLessons.find(l=>l[3]===e.q),basic=quizzes.find(l=>l[0]===e.q);
+ const expected=String(read?read.q[1][read.q[2]]:gram?gram[4][gram[5]]:basic?basic[1][basic[2]]:e.expected??'');
+ root.append(make('h3',e.kind+' · '+(e.kind==='高清听写'?'重听整句':e.q)));
+ const vocab=e.kind==='词汇'||e.kind==='词汇自测';
+ root.append(make('p',vocab?'回忆并选择正确答案，也可以点“不认识”。':'先独立作答，不会可以查看答案。'));
+ if(read){const d=make('details');d.append(make('summary','阅读原文'),make('p',read.r.text));root.append(d)}
+ if(e.kind==='高清听写')root.append(button('重听原句',()=>window.yykiPlay?.(expected,'review')));
+ if(e.kind==='听力'){const sentence=listenSets.flatMap(s=>s[1]).find(x=>x[0].replace(x[1],'____')===e.q);if(sentence)root.append(button('重听原句',()=>window.yykiPlay?.(sentence[0],'review')))}
+ let choices=read?read.q[1]:gram?gram[4]:basic?basic[1]:null;
+ if(vocab&&expected){const isChinese=e.kind==='词汇自测',key=isChinese?'zh':'en',pool=allWords(),seen=new Set([norm(expected)]),other=[];const start=Math.floor(Math.random()*Math.max(1,pool.length));for(let i=0;i<pool.length&&other.length<2;i++){const v=String(pool[(start+i)%pool.length]?.[key]||'').trim();if(!v||v.length>100||seen.has(norm(v)))continue;seen.add(norm(v));other.push(v)}if(other.length===2){choices=[expected,...other];for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}}}
+ const controls=make('div');controls.className='v86RetryControls';root.append(controls);
+ const out=make('p');out.className='status';out.setAttribute('role','status');out.setAttribute('aria-live','polite');
+ const input=make('input');input.placeholder='输入答案，或点“不会”';input.autocomplete='off';
+ const next=button('下一题',()=>{retryError(root)},true);next.hidden=true;
+ const actionButtons=[];
+ function submit(value,skip=false){
+  if(submitted)return;
+  if(!skip&&!String(value).trim()){out.textContent='请先输入答案，或点击“不会”。';input.focus();return}
+  submitted=true;
+  const ok=!skip&&norm(value)===norm(expected),stage=ok?Math.min(3,(Number(e.stage)||0)+1):0;
+  e.stage=stage;e.due=addDays(today,ok?[0,1,3,7][stage]:1);e.done=ok&&stage===3;if(!ok)e.misses=(Number(e.misses)||0)+1;e.lastReview=today;
+  save();refreshDue();
+  out.textContent=(ok?'回答正确！':'正确答案：'+expected)+' · 下次复习 '+e.due+(read?' · '+read.q[3]:'');
+  for(const btn of actionButtons)btn.disabled=true;input.disabled=true;next.hidden=false;
+  const start=$('v8Retry');if(root.id==='v8RetryBody'&&start)start.textContent='继续复习';
+ }
+ if(choices){for(const c of choices){const btn=button(c,()=>submit(c));btn.className='choice';actionButtons.push(btn);controls.append(btn)}}else{controls.append(input);const submitBtn=button('提交复习',()=>submit(input.value),true);actionButtons.push(submitBtn);controls.append(submitBtn);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();submit(input.value)}})}
+ const skip=button(vocab?'不认识':'不会 · 看答案',()=>submit('',true));actionButtons.push(skip);controls.append(skip);
+ root.append(out,next);
+}
+const dueCard=document.createElement('div');dueCard.className='card';dueCard.innerHTML='<h3>今日错题复习</h3><p id="v8Due"></p><button type="button" class="primary" id="v8Retry">开始复习</button><div id="v8RetryBody" hidden style="margin-top:12px"></div>';const quick=$('quickGrid')?.closest('.card');if(quick)quick.after(dueCard);else $('today').prepend(dueCard);
 function refreshDue(){const box=$('v8Due');if(box){let es=dueErrors(),counts={};es.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);box.textContent=es.length?'到期 '+es.length+' 题 · '+Object.entries(counts).map(([k,n])=>k+' '+n).join(' / '):'今日没有到期错题。'}}
-$('v8Retry').onclick=()=>{$('v8RetryBody').hidden=false;retryError($('v8RetryBody'))};refreshDue();
+$('v8Retry').onclick=()=>{const root=$('v8RetryBody');root.hidden=!root.hidden;if(!root.hidden){retryError(root);$('v8Retry').textContent='收起复习'}else $('v8Retry').textContent='开始复习'};refreshDue();
 const listenBank=[];for(const a of atlas){for(const [prefix,idx] of [['ex',7],['ex2',9]]){const k=prefix+'/'+a[0];if(audio[k]&&a[idx])listenBank.push({key:k,text:a[idx],zh:a[idx+1],word:a[1],level:a[5],topic:a[6]})}}
 let listenIndex=0,listenMode='neural',listenLevel='short';
 function neuralListening(root){if(!listenBank.length)return;const filtered=listenBank.filter(x=>listenLevel==='long'?x.key.startsWith('ex2/'):x.key.startsWith('ex/'));const pool=filtered.length?filtered:listenBank;const item=pool[listenIndex%pool.length];const card=document.createElement('div');card.className='card';card.innerHTML='<h2>高清音频 · 句子精听</h2><p class="muted">预录制神经网络合成音 · 非雅思原音 · '+esc(item.level)+' · '+(listenIndex%pool.length+1)+'/'+pool.length+'</p><p>先听两遍，再写下整句。不会的词可以用空格或 ? 标记。</p><audio controls preload="none" style="width:100%" id="v8ListenPlayer"></audio><div class="actions"><button id="v8ListenPlay" class="primary">▶ 播放</button><button id="v8ListenSlow">0.75× 慢速</button><button id="v8ListenNormal">1× 正常</button></div><textarea id="v8ListenInput" placeholder="听写英文整句"></textarea><div class="actions"><button id="v8ListenCheck" class="primary">对照并纠错</button><button id="v8ListenNext">下一句</button></div><div id="v8ListenResult" role="status"></div><details><summary>原文和中文（先听后看）</summary><p>'+esc(item.text)+'</p><p>'+esc(item.zh)+'</p></details><p class="muted">听不懂时：先用0.75倍速，最多重复3遍；看中英文理解句意，再跟读并用正常速度重听。不要直接看答案。</p>';
-root.append(card);const p=$('v8ListenPlayer');p.src='data:audio/mpeg;base64,'+audio[item.key];p.onerror=()=>{$('v8ListenResult').textContent='本地音频解码失败，请使用下方官方音频课程。'};function play(speed){p.playbackRate=speed;p.currentTime=0;p.play().catch(()=>{$('v8ListenResult').textContent='点击播放器自身的 ▶ 尝试播放。'})}$('v8ListenPlay').onclick=()=>play(1);$('v8ListenSlow').onclick=()=>play(.75);$('v8ListenNormal').onclick=()=>play(1);$('v8ListenCheck').onclick=()=>{let ans=$('v8ListenInput').value.trim();if(!ans)return;let ok=norm(ans)===norm(item.text);$('v8ListenResult').textContent=(ok?'正确！':'参考原文：')+item.text+' / '+item.zh;if(!ok)addError('高清听写','整句听写：'+item.key,ans,item.text);else{labState()['HD-'+item.key]=true;save()}};$('v8ListenNext').onclick=()=>{listenIndex=(listenIndex+1)%pool.length;renderLab()}}
+root.append(card);const p=$('v8ListenPlayer');p.src='data:audio/mpeg;base64,'+audio[item.key];p.onerror=()=>{$('v8ListenResult').textContent='本地音频解码失败，请使用下方官方音频课程。'};function play(speed){p.playbackRate=speed;p.currentTime=0;p.play().catch(()=>{$('v8ListenResult').textContent='点击播放器自身的 ▶ 尝试播放。'})}$('v8ListenPlay').onclick=()=>play(1);$('v8ListenSlow').onclick=()=>play(.75);$('v8ListenNormal').onclick=()=>play(1);$('v8ListenCheck').onclick=()=>{let ans=$('v8ListenInput').value.trim();if(!ans){$('v8ListenResult').textContent='请先输入听到的英文，或查看原文。';$('v8ListenInput').focus();return}let ok=norm(ans)===norm(item.text);$('v8ListenResult').textContent=(ok?'正确！':'参考原文：')+item.text+' / '+item.zh;if(!ok)addError('高清听写','整句听写：'+item.key,ans,item.text);else{labState()['HD-'+item.key]=true;save()}};$('v8ListenNext').onclick=()=>{listenIndex=(listenIndex+1)%pool.length;renderLab()}}
 function officialLinks(root){const card=document.createElement('div');card.className='card';card.innerHTML='<h3>真实音频 · 按难度练</h3><p>优先真人音频：先 A2 日常对话，再 B1 校园与工作，最后雅思 Section 1–4。点击去原站听，含各自的练习和文本。</p><div class="actions"><a class="action primary" href="https://learnenglish.britishcouncil.org/free-resources/listening/a2" target="_blank" rel="noopener">A2 基础听力</a><a class="action" href="https://learnenglish.britishcouncil.org/free-resources/listening/b1" target="_blank" rel="noopener">B1 进阶听力</a><a class="action" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noopener">IELTS 官方样题</a><a class="action" href="https://www.idictation.cn/" target="_blank" rel="noopener">爱听写</a></div>';root.append(card)}
 const writingDrills=[
 ['主谓一致','She ___ English every day.',['study','studies','studying'],1,'第三人称单数主语，动词用 studies。','She studies English every day.','她每天学习英语。'],
@@ -65,12 +90,12 @@ if(!flash||!ratings||!reveal||!again||!good||!pronounce||!answer||!status||!pref
 const style=document.createElement('style');
 style.textContent=`
 main:has(#words.active){max-width:1500px}
-#words #v9WordStage{display:grid;grid-template-columns:clamp(108px,12vw,152px) minmax(0,1fr) clamp(108px,12vw,152px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
-#words #v9WordCenter{grid-area:center;min-width:0}
+#words #v9WordStage{display:grid;grid-template-columns:clamp(160px,20vw,245px) minmax(0,1fr) clamp(160px,20vw,245px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
+#words #v9WordCenter{grid-area:center;min-width:0}\n.v86RetryControls{display:grid;gap:8px;max-width:720px}.v86RetryControls button{min-height:48px}.v86RetryControls input{min-height:46px}
 #words .v9WordRail{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:sticky;top:76px;margin-top:24px;min-width:0}
 #words .v9WordRail.left{grid-area:left;grid-template-areas:"flip" "good" "again"}
 #words .v9WordRail.right{grid-area:right;grid-template-areas:"flip" "good" "again"}
-#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:54px;margin:0;padding:8px 3px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:54px;margin:0;padding:8px 6px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #words .v9WordRail [data-word-action=flip]{grid-area:flip}
 #words .v9WordRail [data-word-action=good]{grid-area:good;background:var(--green);color:white;border-color:var(--green)}
 #words .v9WordRail [data-word-action=again]{grid-area:again}
@@ -81,7 +106,7 @@ main:has(#words.active){max-width:1500px}
 #words .v9WordRail [data-word-action=b]{grid-area:b}
 #words .v9WordRail [data-word-action=c]{grid-area:c}
 #words .v9WordRail [data-word-action=next]{grid-area:next}
-#words #v9WordStage .flash{height:clamp(250px,40vh,380px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-gutter:stable}
+#words #v9WordStage .flash{height:clamp(220px,32vh,290px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-gutter:stable}
 #words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%;line-height:1.3;margin:12px 0 4px}
 #words #v9WordStage #wordAnswer{width:100%;min-width:0}
 #words #v9WordStage #meaning{font-size:clamp(19px,2vw,26px);font-weight:650;margin:16px 0 10px;overflow-wrap:anywhere}
@@ -197,5 +222,5 @@ modeSelect.onchange=()=>{mode=modeSelect.value;try{localStorage.setItem('yyki-wo
 function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top,navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
 prepareOptions();sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.5';
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.6';
 })();
