@@ -69,7 +69,7 @@ button:disabled{transition:none}
 #v85HomeGrid>.card{margin:0}
 #v85HomeGrid #quickGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #v85HomeGrid #quickGrid button{min-height:57px;padding:10px 12px;font-size:14px;border-radius:10px;justify-content:center}
-#v85HomeGrid #quickGrid button:first-child{background:var(--white);color:var(--ink);border-color:var(--line)}
+#v85HomeGrid #quickGrid button:first-child{background:var(--white);color:var(--ink);border-color:var(--line)}#v85HomeGrid #quickGrid button:first-child small{color:var(--muted)}
 #quickGrid .bigIcon{display:none}
 #quickGrid small{font-size:11px;margin-top:2px}
 #v7Next{font-size:12px;margin:10px 0}
@@ -109,7 +109,7 @@ const title=task.querySelector('h2');if(title)title.textContent='今日任务';
 task.id='v85TaskCard';home.prepend(task);
 const header=document.querySelector('header>div');
 const intro=header.querySelector('p');if(intro)intro.textContent='目标 6.5 · 每天完成一小步';
-const eyebrow=header.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='YYKI · IELTS / V8.5';
+const eyebrow=header.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='YYKI · IELTS / V8.6';
 const quickTitle=quick.querySelector('h2');if(quickTitle)quickTitle.textContent='学习入口';
 const quickIntro=quick.querySelector(':scope > p.muted:not(#v7Next)');if(quickIntro)quickIntro.hidden=true;
 const quickLabels=['背单词','口语','听力','阅读','写作','错题'];
