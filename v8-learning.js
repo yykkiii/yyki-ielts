@@ -70,7 +70,7 @@ main:has(#words.active){max-width:1500px}
 #words .v9WordRail.left{grid-area:left;grid-template-areas:"flip play" "good again" "daily ielts" "slow stop"}
 #words .v9WordRail.right{grid-area:right;grid-template-areas:"play flip" "again good" "ielts daily" "stop slow"}
 #words #v9WordCenter{grid-area:center;min-width:0}
-#words .v9WordRail button{width:100%;min-width:0;min-height:46px;margin:0;padding:6px 2px;line-height:1.25;font-size:clamp(12px,1.1vw,15px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:46px;margin:0;padding:6px 2px;line-height:1.25;font-size:clamp(12px,1.1vw,15px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #words .v9WordRail [data-word-action=flip]{grid-area:flip}
 #words .v9WordRail [data-word-action=play]{grid-area:play}
 #words .v9WordRail [data-word-action=good]{grid-area:good;background:#187451;color:white;border-color:#187451}
@@ -81,7 +81,7 @@ main:has(#words.active){max-width:1500px}
 #words .v9WordRail [data-word-action=stop]{grid-area:stop}
 #words .v9WordRail button:disabled{opacity:.38;cursor:default}
 #words #v9WordStage .flash{height:clamp(240px,37vh,350px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-width:thin;scrollbar-gutter:stable}
-#words #v9WordStage .flash:not(.v9Flipped){display:flex;justify-content:center}
+#words #v9WordStage .flash:not(.v9Flipped){display:block}
 #words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%;line-height:1.2}
 #words #v9WordStage #wordAnswer{width:100%;min-width:0}
 #words #v9WordStage #v8Details{overflow-wrap:anywhere}
@@ -93,10 +93,10 @@ main:has(#words.active){max-width:1500px}
 #words #v9WordStage{grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "right";gap:8px}
 #words .v9WordRail.left{display:none}
 #words .v9WordRail.right{position:static;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"play flip again good" "slow stop ielts daily";gap:6px}
-#words .v9WordRail button{min-height:46px;font-size:13px}
+#words #v9WordStage .v9WordRail button{min-height:46px;font-size:13px}
 #words #v9WordStage .flash{height:clamp(205px,38vh,310px);padding:12px 8px}
 }
-@media(max-height:460px) and (min-width:691px){#words .v9WordRail{top:60px;gap:4px;padding:4px}#words .v9WordRail button{min-height:40px;font-size:12px}#words #v9WordStage{scroll-margin-top:60px}#words #v9WordStage .flash{height:210px}}
+@media(max-height:460px) and (min-width:691px){#words .v9WordRail{top:60px;gap:4px;padding:4px}#words #v9WordStage .v9WordRail button{min-height:40px;font-size:12px}#words #v9WordStage{scroll-margin-top:60px}#words #v9WordStage .flash{height:210px}}
 `;
 document.head.append(style);
 const stage=document.createElement('div');stage.id='v9WordStage';
