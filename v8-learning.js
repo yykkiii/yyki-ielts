@@ -336,3 +336,128 @@ const prefs=$('v7WordPrefs');if(prefs){const p=document.createElement('p');p.cla
 refresh();if(data().active&&selected()){deck.value='teacher-v87';const l=selected();mode.value=l.round?.kind==='study'?'flip':'quiz';mode.onchange()}else renderWord();
 window.yykiV87={phrases:phraseCount,addedPhrases:added,parse,getLists:()=>data().lists,selected:()=>selected()};
 })();
+
+
+/* V8.8: visible custom-book entry and continuous, locally generated audio. */
+(function(){
+const stage=$('v9WordStage'),teacher=$('v87Teacher'),deck=$('deckSelect'),api=window.yykiV87;
+if(!stage||!teacher||!api||$('v88ListenPanel'))return;
+const css=document.createElement('style');css.textContent=`
+#v88WordShortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+#v88WordShortcuts button{min-height:46px;padding:8px 16px;font-weight:650;flex:1}
+#v88ListenPanel{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--white);margin:8px 0 12px}
+#v88ListenPanel .v88Settings{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+#v88ListenPanel .v88Settings label{margin:4px 0}
+#v88ListenPanel audio{width:100%;max-width:100%;display:block;margin:10px 0}
+#v88ListenPanel .actions{margin:8px 0}
+#v88ListenPanel .actions button{min-height:46px}
+#v88ListenWord{font-size:24px;font-weight:700;overflow-wrap:anywhere;margin:5px 0}
+#v88ListenMeaning{overflow-wrap:anywhere;color:var(--muted);margin:2px 0}
+#v88ListenStatus{min-height:24px;overflow-wrap:anywhere}
+#v88ListenPanel .v88Progress{font-size:13px;color:var(--muted)}
+#v88ListenPanel progress{width:100%;accent-color:var(--green);height:10px}
+#v88ListenPanel label.v88Loop{display:flex;align-items:center;gap:8px;margin:8px 0}
+#v88ListenPanel input[type=checkbox]{accent-color:var(--green)}
+#words #v9WordStage .v9WordRail [data-word-action=play]{background:var(--white);color:var(--ink);border-color:var(--line)}
+#v88HomeBook{margin-top:8px;width:100%;min-height:42px}
+@media(max-width:690px){#v88ListenPanel .v88Settings{grid-template-columns:1fr 1fr}#v88ListenPanel .v88Settings label:first-child{grid-column:1/-1}#v88WordShortcuts button{font-size:14px;padding:7px 9px}}
+`;document.head.append(css);
+const shortcuts=document.createElement('div');shortcuts.id='v88WordShortcuts';shortcuts.innerHTML='<button type="button" class="primary" id="v88Books">自定义单词书</button><button type="button" id="v88Listen">随身听 · 连续播放</button>';teacher.before(shortcuts);
+const listen=document.createElement('section');listen.id='v88ListenPanel';listen.hidden=true;listen.innerHTML='<div class="row between"><h3>单词随身听</h3><button type="button" id="v88Close">收起</button></div><div class="v88Settings"><label class="field">播放词书<select id="v88Source"></select></label><label class="field">每段词数<select id="v88Count"><option>20</option><option selected>40</option><option>60</option></select></label><label class="field">速度<select id="v88Speed"><option value="0.8">慢速 0.8×</option><option value="1" selected>正常 1×</option><option value="1.15">较快 1.15×</option></select></label></div><label class="field">从第几个词开始<input id="v88Offset" type="number" min="1" step="1" value="1"></label><div id="v88ListSummary" class="muted"></div><div class="actions"><button type="button" class="primary" id="v88Generate">生成并播放</button><button type="button" id="v88Cancel" hidden>取消生成</button></div><progress id="v88BuildProgress" value="0" max="1" hidden></progress><p id="v88ListenStatus" role="status">每个词朗读两次，中间留出回忆中文的时间；不自动打卡。</p><div id="v88AudioArea" hidden><div id="v88ListenProgress" class="v88Progress"></div><div id="v88ListenWord"></div><p id="v88ListenMeaning"></p><audio id="v88Audio" controls preload="metadata"></audio><div class="actions"><button type="button" id="v88Prev">上一词</button><button type="button" id="v88Next">下一词</button><button type="button" id="v88Play" class="primary">播放 / 暂停</button></div><label class="v88Loop"><input id="v88Loop" type="checkbox">循环播放整段</label><a class="action" id="v88Download" download="yyki-words.wav">保存整段音频</a><p class="muted">支持的浏览器可以切到后台继续播放；锁屏后若停止，可保存音频到手机，用系统播放器听。中文释义显示在页面上，不在音频中朗读。</p></div>';teacher.before(listen);
+const source=$('v88Source'),count=$('v88Count'),offset=$('v88Offset'),speed=$('v88Speed'),audio=$('v88Audio'),status=$('v88ListenStatus'),progress=$('v88BuildProgress'),area=$('v88AudioArea');
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+function opt(v,t){const o=document.createElement('option');o.value=v;o.textContent=t;return o}
+function refreshSources(prefer){
+ const old=prefer||source.value||'today';const lists=api.getLists();
+ source.replaceChildren(opt('today','今日单词（已学、到期及计划新词）'),opt('deck','当前普通词库'),opt('phrases','雅思词组'),opt('all','全部普通词汇'),...lists.map(l=>opt('teacher:'+l.id,l.title+' · '+l.items.length+'词')));
+ source.value=[...source.options].some(o=>o.value===old)?old:'today';refreshSummary();
+}
+function getPool(){
+ const all=allWords(),d=day(),v=source.value;
+ if(v.startsWith('teacher:'))return api.getLists().find(l=>'teacher:'+l.id===v)?.items||[];
+ if(v==='phrases')return all.filter(w=>w.groups?.includes('雅思高频词组'));
+ if(v==='all')return all;
+ if(v==='deck'){const g=deck.value;return all.filter(w=>g==='all'||g==='teacher-v87'||(g==='custom'?w.id.startsWith('c'):w.groups?.includes(g)))}
+ const learned=new Set(d.words||[]),due=all.filter(w=>db.cards[w.id]?.due<=today&&!learned.has(w.id)),studied=all.filter(w=>learned.has(w.id));
+ const ranks={A1:0,A2:1,B1:2,B2:3,C1:4,C2:5},fresh=all.filter(w=>!db.cards[w.id]).sort((a,b)=>(ranks[a.level]??1)-(ranks[b.level]??1)).slice(0,Math.max(0,Number($('dailyLimit').value)-(d.newWords||[]).length));
+ return [...studied,...due,...fresh];
+}
+function selection(){const pool=getPool();let start=Math.min(Math.max(0,Math.floor(Number(offset.value)||1)-1),Math.max(0,pool.length-1));offset.max=Math.max(1,pool.length);offset.value=start+1;const items=pool.slice(start,start+Number(count.value));return{pool,start,items}}
+function refreshSummary(){const {pool,start,items}=selection();$('v88ListSummary').textContent=pool.length?'共 '+pool.length+' 词 · 本段 '+(start+1)+'–'+(start+items.length)+' 词':'这份词书没有可播放的词。';$('v88Generate').disabled=building||!items.length}
+let building=false,run=0,worker=null,ctx=null,url='',segments=[],requestNo=0,pending=null,playIndex=0;
+function revoke(){audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url='';segments=[];area.hidden=true}
+function cancel(message='已取消生成。'){
+ run++;building=false;if(pending){const p=pending;pending=null;p.reject(Error('cancelled'))}if(worker){worker.terminate();worker=null}progress.hidden=true;$('v88Cancel').hidden=true;status.textContent=message;refreshSummary()
+}
+function setPlaying(){if(!url)return;$('v88Play').textContent=audio.paused?'继续播放':'暂停'}
+function showWord(){
+ if(!segments.length)return;const t=audio.currentTime||0;let n=0;while(n+1<segments.length&&segments[n+1].start<=t)n++;playIndex=n;
+ const w=segments[n].word;$('v88ListenProgress').textContent=(n+1)+' / '+segments.length;$('v88ListenWord').textContent=w.en;$('v88ListenMeaning').textContent=w.zh||'';
+}
+function seek(n){if(!segments.length)return;playIndex=Math.max(0,Math.min(segments.length-1,n));audio.currentTime=segments[playIndex].start;showWord()}
+function openBooks(){listen.hidden=true;teacher.open=true;if(!api.getLists().length)$('v88TeacherImport').open=true;teacher.scrollIntoView({block:'nearest',behavior:'auto'})}
+function openListen(prefer){teacher.open=false;listen.hidden=false;refreshSources(prefer||(deck.value==='teacher-v87'&&api.selected()?'teacher:'+api.selected().id:null));listen.scrollIntoView({block:'nearest',behavior:'auto'})}
+$('v88Books').onclick=openBooks;$('v88Listen').onclick=()=>openListen();$('v88Close').onclick=()=>{listen.hidden=true};
+const homeButton=document.createElement('button');homeButton.id='v88HomeBook';homeButton.type='button';homeButton.textContent='自定义单词书 · 老师词汇';const quick=$('quickGrid');if(quick){quick.after(homeButton);homeButton.onclick=()=>{document.querySelector('nav [data-tab="words"]').click();openBooks()}}
+const listenBook=document.createElement('button');listenBook.type='button';listenBook.textContent='听这份词书';listenBook.id='v88BookListen';$('v87Study').after(listenBook);listenBook.onclick=()=>{const l=api.selected();if(!l){$('v87Info').textContent='请先导入或选择一份单词书。';return}openListen('teacher:'+l.id)};
+source.onchange=()=>{offset.value='1';refreshSummary()};count.onchange=refreshSummary;offset.onchange=refreshSummary;
+speed.onchange=()=>{audio.playbackRate=Number(speed.value)};
+$('v88Loop').onchange=()=>{audio.loop=$('v88Loop').checked};
+audio.ontimeupdate=showWord;audio.onplay=setPlaying;audio.onpause=setPlaying;audio.onended=()=>{status.textContent='本段播放完成。';setPlaying()};audio.onerror=()=>{if(url)status.textContent='音频播放失败，可尝试保存到本机后播放。'};
+$('v88Prev').onclick=()=>seek(playIndex-1);$('v88Next').onclick=()=>seek(playIndex+1);
+function tryPlay(){if(!url)return;audio.play().catch(()=>{status.textContent='音频已准备好，请点击播放器的播放键。'});}
+$('v88Play').onclick=()=>{if(audio.paused)tryPlay();else audio.pause()};
+$('v88Cancel').onclick=()=>cancel();
+const atlasMap=new Map((window.yykiAtlas||[]).map(a=>[norm(a[1]),a[0]]));const bank=window.yykiAudio||{};
+function base64Bytes(s){const raw=atob(s),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);return u.buffer}
+function synth(text,id){
+ if(id!==run)return Promise.reject(Error('cancelled'));
+ return new Promise((resolve,reject)=>{
+  if(!window.Worker){reject(Error('浏览器不支持内置合成'));return}
+  try{if(!worker)worker=new Worker('./vendor/speech-worker.js');const token=++requestNo;
+   const timer=setTimeout(()=>{if(pending?.token===token){pending=null;reject(Error('合成超时'))}},20000);
+   pending={token,reject:e=>{clearTimeout(timer);reject(e)}};
+   worker.onmessage=e=>{if(e.data.token!==token||id!==run)return;clearTimeout(timer);pending=null;if(e.data.error||!e.data.wav)reject(Error('音频生成失败'));else{const v=e.data.wav;resolve(v instanceof ArrayBuffer?v:v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength))}};
+   worker.onerror=()=>{clearTimeout(timer);pending=null;reject(Error('语音引擎不可用'))};worker.postMessage({token,text,speed:145});
+  }catch(e){pending=null;reject(e)}
+ })
+}
+const SR=22050;
+function monoPCM(buffer){
+ const length=Math.max(1,Math.round(buffer.length*SR/buffer.sampleRate)),out=new Int16Array(length);
+ const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+ for(let i=0;i<length;i++){const j=Math.min(buffer.length-1,i*buffer.sampleRate/SR),a=Math.floor(j),b=Math.min(buffer.length-1,a+1),f=j-a;let v=0;for(const c of channels)v+=c[a]*(1-f)+c[b]*f;v=Math.max(-1,Math.min(1,v/channels.length));out[i]=v<0?v*32768:v*32767}
+ return out;
+}
+async function pcmFor(w,id){
+ const key='uk/'+atlasMap.get(norm(w.en));if(bank[key]){try{return monoPCM(await ctx.decodeAudioData(base64Bytes(bank[key])))}catch(e){if(id!==run)throw Error('cancelled')}}
+ const bytes=await synth(w.en,id);return monoPCM(await ctx.decodeAudioData(bytes));
+}
+function buildWav(parts,total){
+ const buffer=new ArrayBuffer(44+total*2),v=new DataView(buffer);
+ const str=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};str(0,'RIFF');v.setUint32(4,36+total*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,total*2,true);
+ let at=44;for(const p of parts){if(typeof p==='number'){at+=p*2;continue}for(let i=0;i<p.length;i++){v.setInt16(at,p[i],true);at+=2}}
+ return new Blob([buffer],{type:'audio/wav'});
+}
+async function generate(){
+ if(building)return;const {items}=selection();if(!items.length){status.textContent='请先选择有单词的词书。';return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){status.textContent='当前浏览器不支持连续音频生成。';return}
+ const id=++run;building=true;revoke();$('v7Stop')?.click();$('v7audioBox').hidden=true;progress.hidden=false;progress.max=items.length;progress.value=0;$('v88Cancel').hidden=false;refreshSummary();
+ let localCtx;try{
+  localCtx=new AC();ctx=localCtx;await localCtx.resume().catch(()=>{});
+  const parts=[],marks=[];let total=0;
+  for(let i=0;i<items.length;i++){if(id!==run)return;const w=items[i];status.textContent='正在准备第 '+(i+1)+' / '+items.length+' 词：'+w.en;
+   const pcm=await pcmFor(w,id);if(id!==run)return;if(!pcm.length)throw Error('空音频');
+   marks.push({start:total/SR,word:{en:w.en,zh:w.zh}});const gap=Math.round(SR*1.25),endGap=Math.round(SR*2.2);parts.push(pcm,gap,pcm,endGap);total+=pcm.length*2+gap+endGap;progress.value=i+1;
+   if(total>SR*60*25)throw Error('本段太长，请减少词数');
+  }
+  if(id!==run)return;const blob=buildWav(parts,total);url=URL.createObjectURL(blob);segments=marks;audio.src=url;audio.playbackRate=Number(speed.value);audio.loop=$('v88Loop').checked;const dl=$('v88Download');dl.href=url;dl.download='yyki-单词随身听-'+today+'.wav';area.hidden=false;showWord();status.textContent='已生成 '+items.length+' 词 · '+Math.ceil(total/SR/60)+' 分钟以内。';tryPlay();
+ }catch(e){if(id===run)status.textContent='生成失败：'+e.message+'。可减少词数或重试。'}
+ finally{if(localCtx)try{await localCtx.close()}catch(e){}if(ctx===localCtx)ctx=null;if(id===run){building=false;progress.hidden=true;$('v88Cancel').hidden=true;if(worker){worker.terminate();worker=null}pending=null;refreshSummary()}}
+}
+$('v88Generate').onclick=generate;
+document.addEventListener('click',e=>{if(e.target.closest?.('#pronounce,#v84Right-play,#v7Example,#v8Details button,#lPlay,#v8ListenPlay,#v8ListenSlow,#v8ListenNormal,#v7Replay,#v7Slow,#v7TestSound,#v7Spell,#sRecord')){if(building)cancel('已暂停随身听生成，以便使用其他音频。');if(!audio.paused)audio.pause()}});
+window.addEventListener('pagehide',()=>{if(building)cancel();if(url)URL.revokeObjectURL(url)});
+refreshSources();
+window.yykiV88={monoPCM,buildWav,getPool,selection};
+})();
