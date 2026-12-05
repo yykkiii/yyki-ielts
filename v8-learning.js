@@ -223,3 +223,114 @@ again.addEventListener('click',returnToCard);good.addEventListener('click',retur
 prepareOptions();sync();
 document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.6';
 })();
+
+
+/* V8.7: dedicated phrase deck and isolated teacher lists. */
+(function(){
+const panel=$('words'),card=panel.firstElementChild,stage=$('v9WordStage'),deck=$('deckSelect'),mode=$('v84Mode');
+if(!stage||!deck||!mode||$('v87Teacher'))return;
+const phraseRows="take responsibility for|承担……的责任\nkeep a promise|遵守承诺\nmake an effort|努力\nput in the effort|付出努力\nreach an agreement|达成一致\nhave difficulty doing something|做某事有困难\nbe willing to|愿意……\nbe able to|能够……\nbe likely to|很可能……\nbe aware of|意识到……\nbe familiar with|熟悉……\nbe satisfied with|对……满意\nbe concerned about|担心；关心……\nbe interested in|对……感兴趣\nbe involved in|参与……\nbe responsible for|负责……\nbe accustomed to|习惯于……\ntake part in|参加……\nparticipate in|参与……\napply for|申请……\nprepare for|为……做准备\nfocus on|专注于……\nconcentrate on|集中注意力于……\npay attention to|注意……\nlook forward to|期待……\nmake the most of|充分利用……\ntake advantage of|利用……\nkeep track of|记录；跟踪……\ncatch up with|赶上……\nfall behind|落后\nwork out|锻炼；解决\nfigure out|弄明白\ncarry out|实施；执行\ncome up with|想出……\nfind out|查明……\ngive up|放弃\nput off|推迟\nset aside|留出（时间、钱等）\nrun out of|用完……\nget rid of|摆脱……\nlook after|照顾……\nlook for|寻找……\nlook into|调查……\nturn down|拒绝；调低\ntake up|开始从事；占用\npick up|捡起；学会；接人\nbring about|引起；导致\nresult in|导致……\nresult from|由……引起\ncontribute to|促成；为……做贡献\ndepend on|依赖；取决于……\nhave an impact on|对……产生影响\nmake a difference|产生影响；有所改变\nhave access to|有机会使用；接触……\nmeet the needs of|满足……的需求\nprovide someone with something|为某人提供某物\noffer an opportunity to|提供……的机会\ndevelop practical skills|培养实用技能\ngain valuable experience|获得宝贵经验\nimprove academic performance|提高学业成绩\nachieve academic success|取得学业成功\nreceive higher education|接受高等教育\nacquire knowledge|获取知识\ndevelop critical thinking|培养批判性思维\nsolve a problem|解决问题\nform a habit|养成习惯\nbreak a bad habit|改掉坏习惯\nmaintain a healthy lifestyle|保持健康的生活方式\nget regular exercise|定期锻炼\neat a balanced diet|均衡饮食\nreduce stress|减轻压力\nimprove mental health|改善心理健康\nbuild self-confidence|建立自信\nmanage time effectively|有效管理时间\nstrike a balance|取得平衡\nmaintain a work-life balance|保持工作与生活的平衡\nspend quality time with|与……共度高质量时光\nkeep an open mind|保持开放心态\nshare common interests|有共同兴趣\nbuild strong relationships|建立牢固的人际关系\ngive practical advice|提供实用建议\nmake a positive impression|留下好印象\ntake public transport|乘坐公共交通\nease traffic congestion|缓解交通拥堵\nreduce carbon emissions|减少碳排放\nprotect the environment|保护环境\nraise public awareness|提高公众意识\nsave natural resources|节约自然资源\nrecycle household waste|回收家庭垃圾\nuse renewable energy|使用可再生能源\nimprove air quality|改善空气质量\ntake effective measures|采取有效措施\naddress a serious issue|解决严重问题\nface a major challenge|面临重大挑战\nplay a key role in|在……中发挥关键作用\nfrom my point of view|在我看来\nin my opinion|在我看来\nto a certain extent|在一定程度上\nin the long run|从长远来看\nin the short term|在短期内\nfor the time being|暂时；目前\nas far as I know|据我所知\nas a result|因此；结果\nas a consequence|因此；结果\nfor instance|例如\nin particular|尤其\nin addition to|除了……之外（还有）\napart from|除了……\nin contrast|相比之下\non the other hand|另一方面\nrather than|而不是\ninstead of|代替；而不是\nin terms of|就……而言\nwith regard to|关于……\ncompared with|与……相比\ndue to|由于……\nbecause of|因为……\nin order to|为了……\nso as to|以便……\neven though|即使；尽管\nas long as|只要……\na wide range of|各种各样的……\na growing number of|越来越多的……\nthe majority of|大多数……\na lack of|缺乏……\na high proportion of|很高比例的……\naccount for|占（比例）；解释\nreach a peak|达到峰值\nremain stable|保持稳定\nrise sharply|急剧上升\nfall gradually|逐渐下降\nincrease significantly|显著增长\nexperience a decline|经历下降\nshow an upward trend|呈现上升趋势\nmake an appointment|预约\nfill in a form|填写表格\nsubmit an application|提交申请\npay a deposit|支付押金\nbook in advance|提前预订\nconfirm a reservation|确认预订\ncheck the timetable|查看时间表\nwithin walking distance|在步行距离内\nopening hours|开放时间\nadmission fee|入场费\nstudent discount|学生折扣\ncontact details|联系方式\nemergency contact|紧急联系人\nshared accommodation|合租住宿\nutility bills|水电等公共事业账单\nmonthly rent|月租金\na valid passport|有效护照\na return ticket|往返票\na single ticket|单程票\ndeparture time|出发时间\narrival time|到达时间\na connecting flight|转机航班\nlost property|失物\nacademic qualifications|学术资格\nwork experience|工作经验\na part-time job|兼职工作\na full-time job|全职工作\njob interview|求职面试\njob vacancy|职位空缺\nmeet a deadline|按时完成\nhand in an assignment|提交作业\ntake notes|记笔记\ndo research|做研究\ncollect data|收集数据\ndraw a conclusion|得出结论\nconduct an experiment|进行实验\ncompare the results|比较结果\nprovide evidence|提供证据\nsupport an argument|支持论点\nidentify the main idea|识别主旨\nfind relevant information|找到相关信息\nmake an informed decision|作出知情决定\nlearn from experience|从经验中学习\novercome difficulties|克服困难\nachieve a goal|实现目标\nmake steady progress|稳步进步\ntake a break|休息一下\nkeep practising|持续练习";
+const canonical=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const wordMap=new Map(base.map(w=>[canonical(w.en),w]));
+let added=0;
+for(const line of phraseRows.split('\n')){
+ const [en,zh]=line.split('|');const k=canonical(en);if(!k||!zh)continue;
+ if(wordMap.has(k))continue;
+ const w={id:'p87-'+k.replace(/[^a-z0-9]+/g,'-'),en,zh,ex:'',groups:['雅思高频词组'],level:'B1'};base.push(w);wordMap.set(k,w);added++;
+}
+const isPhrase=w=>/^[a-z][a-z'’-]*(?:\s+[a-z][a-z'’-]*)+$/i.test(String(w.en).trim());
+for(const w of base)if(isPhrase(w))w.groups=[...new Set([...(w.groups||[]),'雅思高频词组'])];
+const phraseCount=base.filter(w=>w.groups?.includes('雅思高频词组')).length;
+function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o}
+deck.append(option('雅思高频词组','雅思词组（'+phraseCount+'）'),option('teacher-v87','老师词表 · 独立学习'));
+const css=document.createElement('style');css.textContent=`
+#v87Teacher{margin:8px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+#v87Teacher summary{font-size:14px;cursor:pointer}
+#v87Teacher .actions button{min-width:105px;min-height:43px}
+#v87Teacher .v87Fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#v87Teacher .v87Fields label{margin:4px 0}
+#v87Teacher textarea{min-height:112px}
+#v87Teacher .v87Photo{margin:8px 0;padding:8px 0}
+#v87Teacher #v87Info{font-size:13px;color:var(--muted);min-height:20px}
+#v87Teacher #v87ImportStatus{white-space:pre-wrap;overflow-wrap:anywhere}
+#v87QuestionLinks{margin:8px 0 12px}
+#v87QuestionLinks .actions a{font-size:13px;min-width:110px}
+@media(max-width:650px){#v87Teacher .v87Fields{grid-template-columns:1fr}}
+`;document.head.append(css);
+const teacher=document.createElement('details');teacher.id='v87Teacher';teacher.innerHTML='<summary>老师词表 · 导入 / 背诵 / 检查</summary><div class="v87Fields"><label class="field">选择词表<select id="v87List"></select></label><label class="field">新词表名称<input id="v87Title" maxlength="60" placeholder="例如：今天老师布置的词汇"></label></div><p id="v87Info" role="status"></p><div class="actions"><button type="button" class="primary" id="v87Study">只背这份</button><button type="button" id="v87Test">检查全部</button><button type="button" id="v87Missed">重练错词</button><button type="button" id="v87Normal">普通词库</button></div><details><summary>录入老师词汇 / 拍照导入</summary><p class="muted">每行 英文或词组 | 中文。已有英文可尝试从内置词库补全中文；核对后再导入。输入新词表名称可新建，不填则添加到所选词表。</p><textarea id="v87Text" placeholder="take notes | 记笔记&#10;make progress | 取得进步"></textarea><div class="actions"><button type="button" id="v87Import" class="primary">导入到老师词表</button><button type="button" id="v87PhotoHelp">拍照录入说明</button></div><div id="v87PhotoBox" class="v87Photo" hidden><p>可在手机相册使用提取文字，或把照片发给 ChatGPT，复制识别后的中英词表到上方。请核对手写或模糊内容。</p><button type="button" id="v87CopyPrompt">复制照片识别指令</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">打开 ChatGPT ↗</a><div id="v87NativeOCR" hidden><label class="field">浏览器支持时直接识别图片<input id="v87Image" type="file" accept="image/*"></label><button type="button" id="v87OCR">识别图片文字</button></div></div><p id="v87ImportStatus" class="status" role="status"></p></details>';
+stage.before(teacher);
+const listSelect=$('v87List'),title=$('v87Title'),input=$('v87Text'),message=$('v87ImportStatus'),info=$('v87Info');
+function data(){let x=db.teacherV87;if(!x||!Array.isArray(x.lists))db.teacherV87={lists:[],selected:'',active:false};return db.teacherV87}
+function selected(){const x=data();return x.lists.find(l=>l.id===x.selected)||null}
+function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
+function parse(raw){
+ const rows=[],errors=[];const known=new Map(allWords().map(w=>[canonical(w.en),w]));
+ for(const [i,original] of raw.split(/\r?\n/).entries()){
+  let line=original.trim().replace(/^\s*(?:\d+[.)、．]\s*|[-•·]\s+)/,'');if(!line)continue;
+  let en='',zh='',ex='';
+  if(/[|｜\t]/.test(line)){[en,zh='',ex='']=line.split(/[|｜\t]/).map(s=>s.trim())}
+  else{const n=line.search(/[\u3400-\u9fff]/);if(n>0){en=line.slice(0,n).trim().replace(/\s*[:：–—-]\s*$/,'');zh=line.slice(n).trim()}else en=line}
+  const k=canonical(en);if(!zh&&known.has(k))zh=known.get(k).zh;
+  if(!en||!/[a-z]/i.test(en)||/[\u3400-\u9fff]/.test(en)||!zh||en.length>100||zh.length>300){errors.push('第'+(i+1)+'行：'+original.slice(0,90));continue}
+  rows.push({en,zh,ex:ex.slice(0,250)});
+ }
+ return {rows,errors};
+}
+function round(l){return l?.round||null}
+function stats(l){const r=round(l);if(!r)return {total:l?.items.length||0,done:0,good:0,bad:0};const vals=r.ids.filter(id=>Object.prototype.hasOwnProperty.call(r.answers,id)).map(id=>r.answers[id]);return{total:r.ids.length,done:vals.length,good:vals.filter(Boolean).length,bad:vals.filter(x=>!x).length}}
+function refresh(){
+ const x=data(),l=selected();listSelect.replaceChildren(option('','选择或新建词表'),...x.lists.map(a=>option(a.id,a.title+'（'+a.items.length+'）')));
+ listSelect.value=l?.id||'';const s=stats(l);info.textContent=l?l.title+' · 共 '+l.items.length+' 词'+(round(l)?' · 本轮 '+s.done+'/'+s.total+' · 记住 '+s.good+' · 错 '+s.bad:''):'还没有老师词表，先导入。';
+ $('v87Study').disabled=!l?.items.length;$('v87Test').disabled=!l?.items.length;$('v87Missed').disabled=!l?.items.some(w=>l.missed?.[w.id]===true);
+}
+listSelect.onchange=()=>{data().selected=listSelect.value;save();refresh();if(deck.value==='teacher-v87')renderWord()};
+$('v87Import').onclick=()=>{
+ const {rows,errors}=parse(input.value);if(errors.length){message.textContent='请先修正以下行（未导入任何词）：\n'+errors.slice(0,12).join('\n')+(errors.length>12?'\n另有 '+(errors.length-12)+' 行':'');return}
+ if(!rows.length){message.textContent='请先粘贴老师的词汇。';return}
+ if(rows.length>1000){message.textContent='一次最多录入1000行。请分批导入。';return}
+ const x=data(),name=title.value.trim();let l=name?x.lists.find(a=>a.title===name):selected();
+ if(!l){l={id:uid(),title:name||today+' 老师词汇',items:[],missed:{},round:null};x.lists.push(l)}
+ const map=new Map(l.items.map(w=>[canonical(w.en),w]));let n=0,dup=0;
+ for(const w of rows){const k=canonical(w.en);if(map.has(k)){dup++;continue}const item={...w,id:'teacher-'+uid(),groups:['老师词汇']};l.items.push(item);map.set(k,item);n++}
+ x.selected=l.id;title.value='';input.value='';save();refresh();message.textContent='已加入 '+n+' 个词或词组，跳过 '+dup+' 个重复项。点击“只背这份”开始。';
+};
+function start(kind){
+ const l=selected();if(!l||!l.items.length)return;let ids=l.items.filter(w=>kind!=='missed'||l.missed?.[w.id]===true).map(w=>w.id);if(!ids.length)return;
+ if(kind!=='study'){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
+ // Resume an unfinished round of the same type; otherwise start a fresh round.
+ if(!l.round||l.round.kind!==kind||stats(l).done===stats(l).total)l.round={kind,ids,answers:{}};
+ data().active=true;deck.value='teacher-v87';mode.value=kind==='study'?'flip':'quiz';save();mode.onchange();teacher.open=false;
+}
+$('v87Study').onclick=()=>start('study');$('v87Test').onclick=()=>start('test');$('v87Missed').onclick=()=>start('missed');
+$('v87Normal').onclick=()=>{deck.value='all';deck.onchange();teacher.open=false};
+const priorPick=pickWord;
+pickWord=function(){
+ if(deck.value!=='teacher-v87')return priorPick();
+ const l=selected(),r=round(l);const id=r?.ids.find(id=>!Object.prototype.hasOwnProperty.call(r.answers,id));current=l?.items.find(w=>w.id===id)||null;return {due:0,fresh:current?1:0};
+};
+const previousRate=rate;
+rate=function(known){
+ if(deck.value!=='teacher-v87')return previousRate(known);
+ const l=selected(),r=round(l);if(!current||!r||$('ratings').hidden||Object.prototype.hasOwnProperty.call(r.answers,current.id))return;
+ r.answers[current.id]=!!known;l.missed??={};l.missed[current.id]=!known;save();renderWord();$('wordStatus').textContent=known?'已记录 · 记住了':'已记录 · 可重练错词';
+};
+const previousRender=renderWord;
+renderWord=function(){
+ previousRender();if(deck.value==='teacher-v87'){const l=selected(),s=stats(l);$('deckStats').textContent='老师词表 '+s.done+'/'+s.total+' · 错 '+s.bad;$('wordType').textContent=l?l.title:'老师词表';if(!current)$('wordText').textContent=l&&l.round?'本轮完成 '+s.good+'/'+s.total:'先选择词表并开始';}
+ refresh();
+};
+const oldDeckChange=deck.onchange;
+deck.onchange=function(e){data().active=deck.value==='teacher-v87';if(data().active){teacher.open=true;const l=selected();if(l?.round){mode.value=l.round.kind==='study'?'flip':'quiz';mode.onchange()}}save();oldDeckChange.call(this,e)};
+$('v87PhotoHelp').onclick=()=>{$('v87PhotoBox').hidden=!$('v87PhotoBox').hidden};
+$('v87CopyPrompt').onclick=async()=>{const prompt='请识别我上传的老师词汇照片，只提取照片中的英文单词、词组和中文释义。每行输出：英文 | 中文。保持原顺序，无法辨认的内容标注待核对；没有中文时标注待补充，不要编造。不加编号或表格。';try{await navigator.clipboard.writeText(prompt);message.textContent='识别指令已复制，发照片时粘贴即可。'}catch(e){message.textContent=prompt}};
+if(typeof window.TextDetector==='function'&&typeof createImageBitmap==='function'){
+ $('v87NativeOCR').hidden=false;
+ $('v87OCR').onclick=async()=>{const file=$('v87Image').files?.[0];if(!file){message.textContent='请选择一张图片。';return}if(file.size>15*1024*1024){message.textContent='图片过大，请裁剪后重试。';return}const button=$('v87OCR');button.disabled=true;let bitmap;try{message.textContent='正在识别图片…';bitmap=await createImageBitmap(file);const result=await new TextDetector().detect(bitmap);const text=result.map(r=>r.rawValue).join('\n');if(!text.trim())throw Error('没有识别到文字');input.value=text;message.textContent='已提取文字，请整理为英文 | 中文并核对后导入。'}catch(e){message.textContent='本机识别失败，请使用相册提取文字或 ChatGPT。'}finally{bitmap?.close();button.disabled=false}};
+}
+const links=document.createElement('details');links.className='v7fold';links.id='v87QuestionLinks';links.innerHTML='<summary>当季题库与官方练习 · 更新入口</summary><div class="actions"><a class="action" target="_blank" rel="noopener" href="https://www.eictestopia.com/">雅托邦 · 会员题库 ↗</a><a class="action" target="_blank" rel="noopener" href="https://www.zipielts.com/library">当季口语题库 ↗</a><a class="action" target="_blank" rel="noopener" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test">IELTS 官方样题 ↗</a></div><p class="muted">当季机经为第三方整理，非官方真题库。外部网站更新后在原站查看；本站不会自动抓取或复制会员题目。</p>';
+$('lab').firstElementChild.append(links);
+const v7links=$('v7links');if(v7links){const link=document.createElement('a');link.className='action';link.href='https://www.zipielts.com/library';link.target='_blank';link.rel='noopener';link.textContent='口语题库 ↗';v7links.append(link)}
+const prefs=$('v7WordPrefs');if(prefs){const p=document.createElement('p');p.className='muted';p.textContent='已新增 '+added+' 个词组；词组分类共 '+phraseCount+' 项（含原有词组）。老师词表不受普通每日新词上限限制。';prefs.append(p)}
+refresh();if(data().active&&selected()){deck.value='teacher-v87';const l=selected();mode.value=l.round?.kind==='study'?'flip':'quiz';mode.onchange()}else renderWord();
+window.yykiV87={phrases:phraseCount,addedPhrases:added,parse};
+})();
