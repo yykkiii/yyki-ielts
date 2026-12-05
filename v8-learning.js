@@ -56,83 +56,146 @@ window.yykiV8={atlas:atlas.length,words:base.length,clips:Object.keys(audio).len
 
 
 
-/* V8.3: mirrored, compact, single-hand stylus controls. */
+
+/* V8.4: minimal mirrored flashcards and optional English-to-Chinese quiz. */
 (function(){
-const panel=$('words'), flash=panel.querySelector('.flash'), ratings=$('ratings');
-const pronounce=$('pronounce'), reveal=$('reveal'), again=$('again'), good=$('good');
-const status=$('wordStatus'), audioBox=$('v7audioBox');
-if(!flash||!ratings||!pronounce||!reveal||!again||!good||!status||!audioBox||$('v9WordStage'))return;
+const panel=$('words'),card=panel.firstElementChild,flash=card.querySelector('.flash'),ratings=$('ratings');
+const reveal=$('reveal'),again=$('again'),good=$('good'),pronounce=$('pronounce'),answer=$('wordAnswer'),status=$('wordStatus'),prefs=$('v7WordPrefs'),audio=$('v7audioBox');
+if(!flash||!ratings||!reveal||!again||!good||!pronounce||!answer||!status||!prefs||!audio||$('v9WordStage'))return;
 const style=document.createElement('style');
 style.textContent=`
 main:has(#words.active){max-width:1500px}
-#words #v9WordStage{display:grid;grid-template-columns:clamp(148px,17vw,202px) minmax(0,1fr) clamp(148px,17vw,202px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:72px}
-#words .v9WordRail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:sticky;top:76px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
-#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip play" "good again" "daily ielts" "slow stop"}
-#words .v9WordRail.right{grid-area:right;grid-template-areas:"play flip" "again good" "ielts daily" "stop slow"}
+#words #v9WordStage{display:grid;grid-template-columns:clamp(142px,16vw,190px) minmax(0,1fr) clamp(142px,16vw,190px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
 #words #v9WordCenter{grid-area:center;min-width:0}
-#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:46px;margin:0;padding:6px 2px;line-height:1.25;font-size:clamp(12px,1.1vw,15px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words .v9WordRail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:sticky;top:76px;margin-top:32px;min-width:0}
+#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip flip" "good again"}
+#words .v9WordRail.right{grid-area:right;grid-template-areas:"flip flip" "again good"}
+#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:52px;margin:0;padding:8px 3px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #words .v9WordRail [data-word-action=flip]{grid-area:flip}
-#words .v9WordRail [data-word-action=play]{grid-area:play}
-#words .v9WordRail [data-word-action=good]{grid-area:good;background:#187451;color:white;border-color:#187451}
-#words .v9WordRail [data-word-action=again]{grid-area:again;border-color:#c78851}
-#words .v9WordRail [data-word-action=daily]{grid-area:daily}
-#words .v9WordRail [data-word-action=ielts]{grid-area:ielts}
-#words .v9WordRail [data-word-action=slow]{grid-area:slow}
-#words .v9WordRail [data-word-action=stop]{grid-area:stop}
-#words .v9WordRail button:disabled{opacity:.38;cursor:default}
-#words #v9WordStage .flash{height:clamp(240px,37vh,350px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-width:thin;scrollbar-gutter:stable}
-#words #v9WordStage .flash:not(.v9Flipped){display:block}
-#words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%;line-height:1.2}
+#words .v9WordRail [data-word-action=good]{grid-area:good;background:var(--green);color:white;border-color:var(--green)}
+#words .v9WordRail [data-word-action=again]{grid-area:again}
+#words .v9WordRail button:disabled{opacity:.4;cursor:default}
+#words #v9WordStage.v84Quiz .v9WordRail.left{grid-template-areas:"a b" "c next"}
+#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-areas:"b a" "next c"}
+#words .v9WordRail [data-word-action=a]{grid-area:a}
+#words .v9WordRail [data-word-action=b]{grid-area:b}
+#words .v9WordRail [data-word-action=c]{grid-area:c}
+#words .v9WordRail [data-word-action=next]{grid-area:next}
+#words #v9WordStage .flash{height:clamp(250px,40vh,380px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-gutter:stable}
+#words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%;line-height:1.3;margin:12px 0 4px}
 #words #v9WordStage #wordAnswer{width:100%;min-width:0}
-#words #v9WordStage #v8Details{overflow-wrap:anywhere}
-#words #v9WordCenter #v7Example,#words #v9WordCenter #v8Details>button,#words #ratings{display:none!important}
-#words #v9WordCenter #v7audioBox #v7Stop,#words #v9WordCenter #v7audioBox #v7Replay,#words #v9WordCenter #v7audioBox #v7Slow{display:none!important}
+#words #v9WordStage #meaning{font-size:clamp(19px,2vw,26px);font-weight:650;margin:16px 0 10px;overflow-wrap:anywhere}
+#words #v84Sound{min-height:32px;font-size:12px;padding:4px 10px;margin:2px 0;color:var(--muted)}
+#words #v84Sound #pronounce{min-height:32px;padding:4px 10px;font-size:12px}
+#words #v84DetailFold{text-align:left;font-size:13px;margin:12px 0 0}
+#words #v84DetailFold summary{color:var(--muted);font-weight:400}
+#words #v84DetailFold #v8Details{overflow-wrap:anywhere}
+#words #v84Choices{text-align:left;margin:10px auto;max-width:520px;display:grid;gap:5px}
+#words #v84Choices p{margin:0;border:1px solid var(--line);border-radius:9px;padding:6px 9px;overflow-wrap:anywhere;background:var(--white);font-size:14px}
+#words #v84Choices p.v84Correct{border:2px solid var(--green);font-weight:700}
+#words #v84Choices p.v84Wrong{border:2px solid #bf7950}
+#words #v84Feedback{font-weight:650;margin:8px 0;font-size:14px}
+#words #ratings{display:none!important}
+#words #v9WordCenter #v7audioBox{font-size:12px;margin:6px 0;padding:8px}
 #words #v9WordCenter #v7audioBox audio{max-width:100%}
-#words #v9WordCenter #wordStatus{min-height:24px;overflow-wrap:anywhere}
+#words #v9WordCenter #v7audioBox p.muted{display:none}
+#words #v9WordCenter #wordStatus{font-size:12px;min-height:20px;margin:3px 0}
+#words #v7WordPrefs{margin:6px 0}
+#words #v84More{margin:8px 0;padding:10px 14px}
 @media(max-width:690px){
 #words #v9WordStage{grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "right";gap:8px}
 #words .v9WordRail.left{display:none}
-#words .v9WordRail.right{position:static;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"play flip again good" "slow stop ielts daily";gap:6px}
-#words #v9WordStage .v9WordRail button{min-height:46px;font-size:13px}
-#words #v9WordStage .flash{height:clamp(205px,38vh,310px);padding:12px 8px}
+#words .v9WordRail.right{position:static;margin:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"again flip good"}
+#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"a b c next"}
+#words #v9WordStage .v9WordRail button{min-height:48px;font-size:14px}
+#words #v9WordStage .flash{height:clamp(245px,42vh,350px)}
 }
-@media(max-height:460px) and (min-width:691px){#words .v9WordRail{top:60px;gap:4px;padding:4px}#words #v9WordStage .v9WordRail button{min-height:40px;font-size:12px}#words #v9WordStage{scroll-margin-top:60px}#words #v9WordStage .flash{height:210px}}
+@media(max-height:460px) and (min-width:691px){#words .v9WordRail{top:60px;margin-top:10px}#words #v9WordStage .flash{height:225px}#words #v9WordStage .v9WordRail button{min-height:42px}}
 `;
 document.head.append(style);
 const stage=document.createElement('div');stage.id='v9WordStage';
 const center=document.createElement('div');center.id='v9WordCenter';
-const left=document.createElement('div');left.className='v9WordRail left';left.setAttribute('role','group');left.setAttribute('aria-label','左手完整单词操作');
-const right=document.createElement('div');right.className='v9WordRail right';right.setAttribute('role','group');right.setAttribute('aria-label','右手完整单词操作');
+const left=document.createElement('div');left.className='v9WordRail left';left.setAttribute('role','group');left.setAttribute('aria-label','左手操作');
+const right=document.createElement('div');right.className='v9WordRail right';right.setAttribute('role','group');right.setAttribute('aria-label','右手操作');
+const brief=flash.previousElementSibling;if(brief?.matches('p.muted'))brief.remove();
+for(const p of card.querySelectorAll(':scope > p.muted'))prefs.append(p);
 flash.before(stage);stage.append(left,center,right);center.append(flash,status);
 const originalRow=pronounce.parentElement;
-const controls={flip:reveal,play:pronounce,good,again};
+const sound=document.createElement('div');sound.id='v84Sound';$('v8IPA').after(sound);sound.append(pronounce);pronounce.textContent='🔊 发音';
+const detailFold=document.createElement('details');detailFold.id='v84DetailFold';const detailTitle=document.createElement('summary');detailTitle.textContent='例句与搭配';detailFold.append(detailTitle);answer.append(detailFold);
+for(const id of ['example','v7Example','v8Details']){const el=$(id);if(el)detailFold.append(el)}
+const choicesBox=document.createElement('div');choicesBox.id='v84Choices';choicesBox.hidden=true;
+const feedback=document.createElement('p');feedback.id='v84Feedback';feedback.setAttribute('role','status');feedback.hidden=true;
+flash.append(choicesBox,feedback);
+const label=document.createElement('label');label.className='field';label.textContent='练习方式';
+const modeSelect=document.createElement('select');modeSelect.id='v84Mode';modeSelect.innerHTML='<option value="flip">翻卡记忆（默认）</option><option value="quiz">英文选中文</option>';label.append(modeSelect);prefs.prepend(label);
+const more=document.createElement('details');more.id='v84More';more.className='v7fold';const moreTitle=document.createElement('summary');moreTitle.textContent='更多单词工具';more.append(moreTitle);
+const spellingCard=$('vTestStart')?.closest('.card');
+for(const child of [...panel.children]){if(child!==card&&(child.matches('details,.card,p.muted')))more.append(child)}
+for(const b of card.querySelectorAll(':scope > button'))if(b.textContent.includes('拼写小测'))more.prepend(b);
+panel.append(more);
+let mode='flip',options=[],chosen=null,quizResult=null;
+try{mode=localStorage.getItem('yyki-word-mode-v84')==='quiz'?'quiz':'flip'}catch(e){}
+modeSelect.value=mode;
+const controls={flip:reveal,good,again};
 function make(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
-controls.slow=make('慢速',()=>{if(!current)return;if(!audioBox.hidden&&audioBox.parentElement===center)$('v7Slow').click();else window.yykiPlay?.(current.en,'word','local',true)});
-controls.stop=make('停止',()=>{$('v7Stop').click()});
-controls.daily=make('日常例句',()=>{if(current?.ex&&!$('wordAnswer').hidden)window.yykiPlay?.(current.ex,'example')});
-controls.ielts=make('雅思例句',()=>{if(current?.atlas?.[9]&&!$('wordAnswer').hidden)window.yykiPlay?.(current.atlas[9],'example')});
-const labels={flip:'翻卡',play:'发音',good:'记住了',again:'没记住',daily:'日常例句',ielts:'雅思例句',slow:'慢速',stop:'停止'};
-const clones={};
+const letters=['A','B','C'];
+function quizActive(){return mode==='quiz'&&options.length===3}
+function prepareOptions(){
+ options=[];chosen=null;quizResult=null;
+ if(mode!=='quiz'||!current||!String(current.zh||'').trim())return;
+ const correct=String(current.zh).trim();const tokens=s=>String(s).toLowerCase().split(/[；;、，,／/｜|]/).map(t=>t.trim()).filter(Boolean);
+ const correctParts=tokens(correct);const distractors=[];const seen=new Set([correct]);
+ const pool=allWords();const start=Math.floor(Math.random()*Math.max(1,pool.length));
+ for(let i=0;i<pool.length&&distractors.length<2;i++){const w=pool[(start+i)%pool.length],z=String(w.zh||'').trim();if(!z||z.length>100||seen.has(z)||w.id===current.id||tokens(z).some(t=>correctParts.includes(t)))continue;seen.add(z);distractors.push(z)}
+ if(distractors.length!==2)return;
+ options=[{text:correct,ok:true},...distractors.map(text=>({text,ok:false}))];
+ for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+}
+function selectOption(i){
+ if(!quizActive()||chosen!==null||!current)return;
+ chosen=i;quizResult=i>=0&&options[i]?.ok===true;
+ reveal.onclick();sync();
+}
+function nextOption(){
+ if(chosen===null){selectOption(-1);return}
+ if(quizResult)good.click();else again.click();
+}
+controls.a=make('A',()=>selectOption(0));controls.b=make('B',()=>selectOption(1));controls.c=make('C',()=>selectOption(2));controls.next=make('不认识',nextOption);
+const labels={flip:'翻卡',good:'记住了',again:'没记住',a:'A',b:'B',c:'C',next:'不认识'},clones={};
 for(const key of Object.keys(labels)){
  const b=controls[key];b.dataset.wordAction=key;b.textContent=labels[key];left.append(b);
- const c=make(labels[key],()=>{if(!b.disabled)b.click()});c.dataset.wordAction=key;c.id='v83Right-'+key;c.className=b.className;right.append(c);clones[key]=c;
+ const c=make(labels[key],()=>{if(!b.disabled)b.click()});c.dataset.wordAction=key;c.id='v84Right-'+key;c.className=b.className;right.append(c);clones[key]=c;
 }
 if(originalRow&&!originalRow.children.length)originalRow.remove();
-const brief=stage.previousElementSibling;if(brief?.matches('p.muted'))brief.textContent='左右完全对称，任选一侧即可完成背词。翻卡后评分；长释义在卡片内滚动。';
 function sync(){
- const available=!!current, flipped=available&&!ratings.hidden&&!$('wordAnswer').hidden;
- const disabled={flip:!available||flipped,play:!available,good:!flipped,again:!flipped,daily:!flipped||!current?.ex,ielts:!flipped||!current?.atlas?.[9],slow:!available,stop:!available};
- flash.classList.toggle('v9Flipped',flipped);
+ const available=!!current, flipped=available&&!ratings.hidden&&!answer.hidden,quiz=quizActive();
+ stage.classList.toggle('v84Quiz',quiz);
+ pronounce.textContent='🔊 发音';pronounce.disabled=!available;
+ choicesBox.hidden=!quiz;feedback.hidden=!quiz||chosen===null;
+ choicesBox.replaceChildren();
+ if(quiz){options.forEach((o,i)=>{const p=document.createElement('p');p.textContent=letters[i]+' · '+o.text;if(chosen!==null){if(o.ok)p.className='v84Correct';else if(chosen===i)p.className='v84Wrong'}choicesBox.append(p)})}
+ feedback.textContent=chosen===null?'':quizResult?'答对了 ✓':'正确答案：'+(options.find(o=>o.ok)?.text||'');
+ answer.hidden=quiz||!flipped;
  for(const key of Object.keys(labels)){
-  const label=key==='flip'&&flipped?'已翻卡':labels[key];
-  controls[key].textContent=clones[key].textContent=label;
-  controls[key].disabled=clones[key].disabled=disabled[key];
+  const isQuiz=['a','b','c','next'].includes(key),visible=quiz===isQuiz;
+  let disabled=!available;
+  if(key==='flip')disabled=disabled||flipped;
+  if(key==='good'||key==='again')disabled=disabled||!flipped;
+  if(['a','b','c'].includes(key))disabled=disabled||chosen!==null;
+  const text=key==='next'&&chosen!==null?'下一词':key==='flip'&&flipped?'已翻卡':labels[key];
+  controls[key].hidden=clones[key].hidden=!visible;
+  controls[key].disabled=clones[key].disabled=disabled;
+  controls[key].textContent=clones[key].textContent=text;
  }
+ // The hidden original rating buttons still serve as the single recording pathway.
+ if(quiz&&chosen!==null){good.disabled=false;again.disabled=false}
 }
-const oldRender=renderWord;renderWord=function(){oldRender();flash.scrollTop=0;sync()};
+const oldRender=renderWord;renderWord=function(){oldRender();detailFold.open=false;flash.scrollTop=0;prepareOptions();sync()};
 const oldReveal=reveal.onclick;reveal.onclick=function(e){oldReveal.call(this,e);flash.scrollTop=0;sync()};
-function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top, navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
+modeSelect.onchange=()=>{mode=modeSelect.value;try{localStorage.setItem('yyki-word-mode-v84',mode)}catch(e){}renderWord()};
+function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top,navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
-sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.3';
+prepareOptions();sync();
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.4';
 })();
