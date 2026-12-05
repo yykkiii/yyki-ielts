@@ -53,3 +53,68 @@ const oldLab=renderLab;renderLab=function(){oldLab();const root=$('labBody');if(
 document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.0';
 window.yykiV8={atlas:atlas.length,words:base.length,clips:Object.keys(audio).length,listening:listenBank.length};
 })();
+
+
+/* V8.2: side controls for tablet / stylus vocabulary practice. */
+(function(){
+const panel=$('words'), flash=panel.querySelector('.flash'), ratings=$('ratings');
+const pronounce=$('pronounce'), reveal=$('reveal'), again=$('again'), good=$('good');
+const status=$('wordStatus'), audioBox=$('v7audioBox');
+if(!flash||!ratings||!pronounce||!reveal||!again||!good||!status||!audioBox||$('v9WordStage'))return;
+const style=document.createElement('style');
+style.textContent=`
+main:has(#words.active){max-width:1500px}
+#words #v9WordStage{display:grid;grid-template-columns:minmax(112px,15%) minmax(0,1fr) minmax(112px,15%);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
+#words .v9WordRail{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;position:sticky;top:76px;min-width:0}
+#words .v9WordRail.left{grid-area:left}#words .v9WordRail.right{grid-area:right}
+#words #v9WordCenter{grid-area:center;min-width:0}
+#words .v9WordRail button{width:100%;min-width:0;min-height:60px;margin:0;padding:10px 5px;line-height:1.35;font-size:clamp(13px,1.4vw,17px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words .v9WordRail #again{border-color:#c78851}
+#words .v9WordRail #good{background:#187451;color:white;border-color:#187451}
+#words .v9WordRail button:disabled{opacity:.36;cursor:default}
+#words #v9WordStage .flash{min-height:clamp(240px,36vh,330px);padding:20px 14px}
+#words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%}
+#words #v9WordStage #wordAnswer{width:100%;min-width:0}
+#words #v9WordStage #v8Details{overflow-wrap:anywhere}
+#words #v9WordCenter #v7Example,#words #v9WordCenter #v8Details>button,#words #ratings{display:none!important}
+#words #v9WordCenter #v7audioBox #v7Stop,#words #v9WordCenter #v7audioBox #v7Replay,#words #v9WordCenter #v7audioBox #v7Slow{display:none!important}
+#words #v9WordCenter #v7audioBox audio{max-width:100%}
+#words #v9WordCenter #wordStatus{min-height:24px;overflow-wrap:anywhere}
+@media(max-width:650px) and (orientation:portrait){
+#words #v9WordStage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"center center" "left right";gap:8px}
+#words .v9WordRail{position:static;gap:8px}
+#words .v9WordRail button{min-height:52px;font-size:15px}
+#words #v9WordStage .flash{min-height:190px;padding:15px 10px}
+}
+@media(max-height:460px) and (orientation:landscape){#words .v9WordRail{top:60px;gap:5px}#words .v9WordRail button{min-height:44px;padding:6px 3px}#words #v9WordStage{scroll-margin-top:60px}}
+`;
+document.head.append(style);
+const stage=document.createElement('div');stage.id='v9WordStage';
+const center=document.createElement('div');center.id='v9WordCenter';
+const left=document.createElement('div');left.className='v9WordRail left';left.setAttribute('role','group');left.setAttribute('aria-label','左侧单词操作');
+const right=document.createElement('div');right.className='v9WordRail right';right.setAttribute('role','group');right.setAttribute('aria-label','右侧单词操作');
+flash.before(stage);stage.append(left,center,right);center.append(flash,status);
+const originalRow=pronounce.parentElement;
+left.append(pronounce,again);right.append(reveal,good);
+if(originalRow&&!originalRow.children.length)originalRow.remove();
+function make(id,label,fn){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=fn;return b}
+const slow=make('v9WordSlow','慢速重听',()=>{if(!current)return;if(!audioBox.hidden&&audioBox.parentElement===center)$('v7Slow').click();else window.yykiPlay?.(current.en,'word','local',true)});
+const stop=make('v9WordStop','停止播放',()=>{$('v7Stop').click()});
+const example=make('v9WordExample','听日常例句',()=>{if(current?.ex&&!$('wordAnswer').hidden)window.yykiPlay?.(current.ex,'example')});
+const ielts=make('v9WordIELTS','听雅思例句',()=>{if(current?.atlas?.[9]&&!$('wordAnswer').hidden)window.yykiPlay?.(current.atlas[9],'example')});
+left.append(slow,stop);right.append(example,ielts);
+const brief=stage.previousElementSibling;if(brief?.matches('p.muted'))brief.textContent='左边发音和没记住，右边翻卡和记住了。先翻卡，再评分。';
+function sync(){
+ const available=!!current, flipped=available&&!ratings.hidden&&!$('wordAnswer').hidden;
+ pronounce.textContent='单词发音';reveal.textContent=flipped?'已翻卡 · 看释义':'翻卡 · 看释义';again.textContent='没记住';good.textContent='记住了';
+ pronounce.disabled=!available;reveal.disabled=!available||flipped;again.disabled=!flipped;good.disabled=!flipped;
+ slow.disabled=!available;stop.disabled=!available;
+ example.disabled=!flipped||!current?.ex;ielts.disabled=!flipped||!current?.atlas?.[9];
+}
+const oldRender=renderWord;renderWord=function(){oldRender();sync()};
+const oldReveal=reveal.onclick;reveal.onclick=function(e){oldReveal.call(this,e);sync()};
+function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top, navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
+again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
+sync();
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.2';
+})();
