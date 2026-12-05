@@ -259,7 +259,7 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.append(css);
 const teacher=document.createElement('details');teacher.id='v87Teacher';teacher.innerHTML='<summary>老师词表 · 导入 / 背诵 / 检查</summary><div class="v87Fields"><label class="field">选择词表<select id="v87List"></select></label><label class="field">新词表名称<input id="v87Title" maxlength="60" placeholder="例如：今天老师布置的词汇"></label></div><p id="v87Info" role="status"></p><div class="actions"><button type="button" class="primary" id="v87Study">只背这份</button><button type="button" id="v87Test">检查全部</button><button type="button" id="v87Missed">重练错词</button><button type="button" id="v87Normal">普通词库</button></div><details><summary>录入老师词汇 / 拍照导入</summary><p class="muted">每行 英文或词组 | 中文。已有英文可尝试从内置词库补全中文；核对后再导入。输入新词表名称可新建，不填则添加到所选词表。</p><textarea id="v87Text" placeholder="take notes | 记笔记&#10;make progress | 取得进步"></textarea><div class="actions"><button type="button" id="v87Import" class="primary">导入到老师词表</button><button type="button" id="v87PhotoHelp">拍照录入说明</button></div><div id="v87PhotoBox" class="v87Photo" hidden><p>可在手机相册使用提取文字，或把照片发给 ChatGPT，复制识别后的中英词表到上方。请核对手写或模糊内容。</p><button type="button" id="v87CopyPrompt">复制照片识别指令</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">打开 ChatGPT ↗</a><div id="v87NativeOCR" hidden><label class="field">浏览器支持时直接识别图片<input id="v87Image" type="file" accept="image/*"></label><button type="button" id="v87OCR">识别图片文字</button></div></div><p id="v87ImportStatus" class="status" role="status"></p></details>';
 stage.before(teacher);
-const listSelect=$('v87List'),title=$('v87Title'),input=$('v87Text'),message=$('v87ImportStatus'),info=$('v87Info');
+const listSelect=$('v87List'),title=$('v87Title'),input=$('v87Text'),message=$('v87ImportStatus'),info=$('v87Info');let pendingImport=null;let normalMode=mode.value;try{normalMode=localStorage.getItem('yyki-v87-normal-mode')||normalMode}catch(e){}
 function data(){let x=db.teacherV87;if(!x||!Array.isArray(x.lists))db.teacherV87={lists:[],selected:'',active:false};return db.teacherV87}
 function selected(){const x=data();return x.lists.find(l=>l.id===x.selected)||null}
 function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
@@ -271,7 +271,7 @@ function parse(raw){
   if(/[|｜\t]/.test(line)){[en,zh='',ex='']=line.split(/[|｜\t]/).map(s=>s.trim())}
   else{const n=line.search(/[\u3400-\u9fff]/);if(n>0){en=line.slice(0,n).trim().replace(/\s*[:：–—-]\s*$/,'');zh=line.slice(n).trim()}else en=line}
   const k=canonical(en);if(!zh&&known.has(k))zh=known.get(k).zh;
-  if(!en||!/[a-z]/i.test(en)||/[\u3400-\u9fff]/.test(en)||!zh||en.length>100||zh.length>300){errors.push('第'+(i+1)+'行：'+original.slice(0,90));continue}
+  if(!en||!/[a-z]/i.test(en)||/[\u3400-\u9fff]/.test(en)||!zh||/待核对|待补充|无法辨认|无法识别/.test(en+' '+zh)||en.length>100||zh.length>300){errors.push('第'+(i+1)+'行：'+original.slice(0,90));continue}
   rows.push({en,zh,ex:ex.slice(0,250)});
  }
  return {rows,errors};
@@ -283,23 +283,25 @@ function refresh(){
  listSelect.value=l?.id||'';const s=stats(l);info.textContent=l?l.title+' · 共 '+l.items.length+' 词'+(round(l)?' · 本轮 '+s.done+'/'+s.total+' · 记住 '+s.good+' · 错 '+s.bad:''):'还没有老师词表，先导入。';
  $('v87Study').disabled=!l?.items.length;$('v87Test').disabled=!l?.items.length;$('v87Missed').disabled=!l?.items.some(w=>l.missed?.[w.id]===true);
 }
-listSelect.onchange=()=>{data().selected=listSelect.value;save();refresh();if(deck.value==='teacher-v87')renderWord()};
+listSelect.onchange=()=>{pendingImport=null;data().selected=listSelect.value;save();refresh();if(deck.value==='teacher-v87'){const l=selected();if(l?.round){mode.value=l.round.kind==='study'?'flip':'quiz';mode.onchange()}else renderWord()}};
 $('v87Import').onclick=()=>{
  const {rows,errors}=parse(input.value);if(errors.length){message.textContent='请先修正以下行（未导入任何词）：\n'+errors.slice(0,12).join('\n')+(errors.length>12?'\n另有 '+(errors.length-12)+' 行':'');return}
  if(!rows.length){message.textContent='请先粘贴老师的词汇。';return}
  if(rows.length>1000){message.textContent='一次最多录入1000行。请分批导入。';return}
+ const signature=JSON.stringify([title.value,listSelect.value,input.value]);if(pendingImport!==signature){pendingImport=signature;message.textContent='请核对以下词表（共 '+rows.length+' 项），确认后再次点击导入：\n'+rows.slice(0,20).map(w=>w.en+' | '+w.zh).join('\n')+(rows.length>20?'\n其余 '+(rows.length-20)+' 项请核对输入框。':'');$('v87Import').textContent='确认导入';return}pendingImport=null;$('v87Import').textContent='导入到老师词表';
  const x=data(),name=title.value.trim();let l=name?x.lists.find(a=>a.title===name):selected();
  if(!l){l={id:uid(),title:name||today+' 老师词汇',items:[],missed:{},round:null};x.lists.push(l)}
  const map=new Map(l.items.map(w=>[canonical(w.en),w]));let n=0,dup=0;
  for(const w of rows){const k=canonical(w.en);if(map.has(k)){dup++;continue}const item={...w,id:'teacher-'+uid(),groups:['老师词汇']};l.items.push(item);map.set(k,item);n++}
  x.selected=l.id;title.value='';input.value='';save();refresh();message.textContent='已加入 '+n+' 个词或词组，跳过 '+dup+' 个重复项。点击“只背这份”开始。';
 };
+for(const el of [input,title])el.addEventListener('input',()=>{pendingImport=null;$('v87Import').textContent='导入到老师词表'});
 function start(kind){
  const l=selected();if(!l||!l.items.length)return;let ids=l.items.filter(w=>kind!=='missed'||l.missed?.[w.id]===true).map(w=>w.id);if(!ids.length)return;
  if(kind!=='study'){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
  // Resume an unfinished round of the same type; otherwise start a fresh round.
- if(!l.round||l.round.kind!==kind||stats(l).done===stats(l).total)l.round={kind,ids,answers:{}};
- data().active=true;deck.value='teacher-v87';mode.value=kind==='study'?'flip':'quiz';save();mode.onchange();teacher.open=false;
+ if(!l.round||l.round.kind!==kind||stats(l).done===stats(l).total)l.round={kind,ids,answers:{}};else if(kind!=='missed'){for(const id of ids)if(!l.round.ids.includes(id))l.round.ids.push(id)}
+ if(deck.value!=='teacher-v87'){normalMode=mode.value;try{localStorage.setItem('yyki-v87-normal-mode',normalMode)}catch(e){}}data().active=true;deck.value='teacher-v87';mode.value=kind==='study'?'flip':'quiz';save();mode.onchange();teacher.open=false;
 }
 $('v87Study').onclick=()=>start('study');$('v87Test').onclick=()=>start('test');$('v87Missed').onclick=()=>start('missed');
 $('v87Normal').onclick=()=>{deck.value='all';deck.onchange();teacher.open=false};
@@ -320,7 +322,7 @@ renderWord=function(){
  refresh();
 };
 const oldDeckChange=deck.onchange;
-deck.onchange=function(e){data().active=deck.value==='teacher-v87';if(data().active){teacher.open=true;const l=selected();if(l?.round){mode.value=l.round.kind==='study'?'flip':'quiz';mode.onchange()}}save();oldDeckChange.call(this,e)};
+deck.onchange=function(e){const wasActive=data().active;data().active=deck.value==='teacher-v87';if(data().active){if(!wasActive){normalMode=mode.value;try{localStorage.setItem('yyki-v87-normal-mode',normalMode)}catch(e){}}teacher.open=true;const l=selected();if(l?.round){mode.value=l.round.kind==='study'?'flip':'quiz';mode.onchange()}}else if(wasActive){mode.value=normalMode;mode.onchange()}save();oldDeckChange.call(this,e)};
 $('v87PhotoHelp').onclick=()=>{$('v87PhotoBox').hidden=!$('v87PhotoBox').hidden};
 $('v87CopyPrompt').onclick=async()=>{const prompt='请识别我上传的老师词汇照片，只提取照片中的英文单词、词组和中文释义。每行输出：英文 | 中文。保持原顺序，无法辨认的内容标注待核对；没有中文时标注待补充，不要编造。不加编号或表格。';try{await navigator.clipboard.writeText(prompt);message.textContent='识别指令已复制，发照片时粘贴即可。'}catch(e){message.textContent=prompt}};
 if(typeof window.TextDetector==='function'&&typeof createImageBitmap==='function'){
