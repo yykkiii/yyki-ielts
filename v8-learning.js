@@ -46,7 +46,6 @@ function retryError(root){
   save();refreshDue();
   out.textContent=(ok?'回答正确！':'正确答案：'+expected)+' · 下次复习 '+e.due+(read?' · '+read.q[3]:'');
   for(const btn of actionButtons)btn.disabled=true;input.disabled=true;next.hidden=false;
-  const start=$('v8Retry');if(root.id==='v8RetryBody'&&start)start.textContent='继续复习';
  }
  if(choices){for(const c of choices){const btn=button(c,()=>submit(c));btn.className='choice';actionButtons.push(btn);controls.append(btn)}}else{controls.append(input);const submitBtn=button('提交复习',()=>submit(input.value),true);actionButtons.push(submitBtn);controls.append(submitBtn);input.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();submit(input.value)}})}
  const skip=button(vocab?'不认识':'不会 · 看答案',()=>submit('',true));actionButtons.push(skip);controls.append(skip);
