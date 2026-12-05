@@ -92,15 +92,15 @@ main:has(#words.active){max-width:1500px}
 #words #v9WordStage{display:grid;grid-template-columns:clamp(160px,20vw,245px) minmax(0,1fr) clamp(160px,20vw,245px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
 #words #v9WordCenter{grid-area:center;min-width:0}\n.v86RetryControls{display:grid;gap:8px;max-width:720px}.v86RetryControls button{min-height:48px}.v86RetryControls input{min-height:46px}
 #words .v9WordRail{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:sticky;top:76px;margin-top:24px;min-width:0}
-#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip" "good" "again"}
-#words .v9WordRail.right{grid-area:right;grid-template-areas:"flip" "good" "again"}
+#words .v9WordRail.left{grid-area:left;grid-template-areas:"play" "flip" "good" "again"}
+#words .v9WordRail.right{grid-area:right;grid-template-areas:"play" "flip" "good" "again"}
 #words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:54px;margin:0;padding:8px 6px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#words .v9WordRail [data-word-action=flip]{grid-area:flip}
+#words .v9WordRail [data-word-action=play]{grid-area:play}\n#words .v9WordRail [data-word-action=flip]{grid-area:flip}
 #words .v9WordRail [data-word-action=good]{grid-area:good;background:var(--green);color:white;border-color:var(--green)}
 #words .v9WordRail [data-word-action=again]{grid-area:again}
 #words .v9WordRail button:disabled{opacity:.4;cursor:default}
-#words #v9WordStage.v84Quiz .v9WordRail.left{grid-template-areas:"a" "b" "c" "next"}
-#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-areas:"a" "b" "c" "next"}
+#words #v9WordStage.v84Quiz .v9WordRail.left{grid-template-areas:"play" "a" "b" "c" "next"}
+#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-areas:"play" "a" "b" "c" "next"}
 #words .v9WordRail [data-word-action=a]{grid-area:a}
 #words .v9WordRail [data-word-action=b]{grid-area:b}
 #words .v9WordRail [data-word-action=c]{grid-area:c}
@@ -129,8 +129,8 @@ main:has(#words.active){max-width:1500px}
 @media(max-width:690px){
 #words #v9WordStage{grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "right";gap:8px}
 #words .v9WordRail.left{display:none}
-#words .v9WordRail.right{position:static;margin:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"again flip good"}
-#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"a b c next"}
+#words .v9WordRail.right{position:static;margin:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"play flip good again"}
+#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"play play play play" "a b c next"}
 #words #v9WordStage .v9WordRail button{min-height:48px;font-size:14px}
 #words #v9WordStage .flash{height:clamp(245px,42vh,350px)}
 }
@@ -145,7 +145,7 @@ const brief=flash.previousElementSibling;if(brief?.matches('p.muted'))brief.remo
 for(const p of card.querySelectorAll(':scope > p.muted'))prefs.append(p);
 flash.before(stage);stage.append(left,center,right);center.append(flash,status);
 const originalRow=pronounce.parentElement;
-const sound=document.createElement('div');sound.id='v84Sound';$('v8IPA').after(sound);sound.append(pronounce);pronounce.textContent='🔊 发音';
+pronounce.textContent='🔊 发音';
 const detailFold=document.createElement('details');detailFold.id='v84DetailFold';const detailTitle=document.createElement('summary');detailTitle.textContent='例句与搭配';detailFold.append(detailTitle);answer.append(detailFold);
 for(const id of ['example','v7Example','v8Details']){const el=$(id);if(el)detailFold.append(el)}
 const choicesBox=document.createElement('div');choicesBox.id='v84Choices';choicesBox.hidden=true;
@@ -161,7 +161,7 @@ panel.append(more);
 let mode='flip',options=[],chosen=null,quizResult=null;
 try{mode=localStorage.getItem('yyki-word-mode-v84')==='quiz'?'quiz':'flip'}catch(e){}
 modeSelect.value=mode;
-const controls={flip:reveal,good,again};
+const controls={play:pronounce,flip:reveal,good,again};
 function make(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
 const letters=['A','B','C'];
 function quizActive(){return mode==='quiz'&&options.length===3}
@@ -186,7 +186,7 @@ function nextOption(){
  if(quizResult)good.click();else again.click();
 }
 controls.a=make('A',()=>selectOption(0));controls.b=make('B',()=>selectOption(1));controls.c=make('C',()=>selectOption(2));controls.next=make('不认识',nextOption);
-const labels={flip:'翻卡',good:'记住了',again:'没记住',a:'A',b:'B',c:'C',next:'不认识'},clones={};
+const labels={play:'发音',flip:'翻卡',good:'记住了',again:'没记住',a:'A',b:'B',c:'C',next:'不认识'},clones={};
 for(const key of Object.keys(labels)){
  const b=controls[key];b.dataset.wordAction=key;b.textContent=labels[key];left.append(b);
  const c=make(labels[key],()=>{if(!b.disabled)b.click()});c.dataset.wordAction=key;c.id='v84Right-'+key;c.className=b.className;right.append(c);clones[key]=c;
@@ -202,7 +202,7 @@ function sync(){
  feedback.textContent=chosen===null?'':quizResult?'答对了 ✓':'正确答案：'+(options.find(o=>o.ok)?.text||'');
  answer.hidden=quiz||!flipped;
  for(const key of Object.keys(labels)){
-  const isQuiz=['a','b','c','next'].includes(key),visible=quiz===isQuiz;
+  const isQuiz=['a','b','c','next'].includes(key),visible=key==='play'||quiz===isQuiz;
   let disabled=!available;
   if(key==='flip')disabled=disabled||flipped;
   if(key==='good'||key==='again')disabled=disabled||!flipped;
@@ -221,7 +221,7 @@ modeSelect.onchange=()=>{mode=modeSelect.value;try{localStorage.setItem('yyki-wo
 function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top,navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
 prepareOptions();sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.6';
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.8';
 })();
 
 
@@ -242,7 +242,7 @@ const isPhrase=w=>/^[a-z][a-z'’-]*(?:\s+[a-z][a-z'’-]*)+$/i.test(String(w.en
 for(const w of base)if(isPhrase(w))w.groups=[...new Set([...(w.groups||[]),'雅思高频词组'])];
 const phraseCount=base.filter(w=>w.groups?.includes('雅思高频词组')).length;
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o}
-deck.append(option('雅思高频词组','雅思词组（'+phraseCount+'）'),option('teacher-v87','老师词表 · 独立学习'));
+deck.append(option('雅思高频词组','雅思词组（'+phraseCount+'）'),option('teacher-v87','自定义单词书 · 独立学习'));
 const css=document.createElement('style');css.textContent=`
 #v87Teacher{margin:8px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
 #v87Teacher summary{font-size:14px;cursor:pointer}
@@ -257,7 +257,7 @@ const css=document.createElement('style');css.textContent=`
 #v87QuestionLinks .actions a{font-size:13px;min-width:110px}
 @media(max-width:650px){#v87Teacher .v87Fields{grid-template-columns:1fr}}
 `;document.head.append(css);
-const teacher=document.createElement('details');teacher.id='v87Teacher';teacher.innerHTML='<summary>老师词表 · 导入 / 背诵 / 检查</summary><div class="v87Fields"><label class="field">选择词表<select id="v87List"></select></label><label class="field">新词表名称<input id="v87Title" maxlength="60" placeholder="例如：今天老师布置的词汇"></label></div><p id="v87Info" role="status"></p><div class="actions"><button type="button" class="primary" id="v87Study">只背这份</button><button type="button" id="v87Test">检查全部</button><button type="button" id="v87Missed">重练错词</button><button type="button" id="v87Normal">普通词库</button></div><details><summary>录入老师词汇 / 拍照导入</summary><p class="muted">每行 英文或词组 | 中文。已有英文可尝试从内置词库补全中文；核对后再导入。输入新词表名称可新建，不填则添加到所选词表。</p><textarea id="v87Text" placeholder="take notes | 记笔记&#10;make progress | 取得进步"></textarea><div class="actions"><button type="button" id="v87Import" class="primary">导入到老师词表</button><button type="button" id="v87PhotoHelp">拍照录入说明</button></div><div id="v87PhotoBox" class="v87Photo" hidden><p>可在手机相册使用提取文字，或把照片发给 ChatGPT，复制识别后的中英词表到上方。请核对手写或模糊内容。</p><button type="button" id="v87CopyPrompt">复制照片识别指令</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">打开 ChatGPT ↗</a><div id="v87NativeOCR" hidden><label class="field">浏览器支持时直接识别图片<input id="v87Image" type="file" accept="image/*"></label><button type="button" id="v87OCR">识别图片文字</button></div></div><p id="v87ImportStatus" class="status" role="status"></p></details>';
+const teacher=document.createElement('details');teacher.id='v87Teacher';teacher.innerHTML='<summary>自定义单词书 · 老师布置的词汇</summary><div class="v87Fields"><label class="field">选择词表<select id="v87List"></select></label><label class="field">新词表名称<input id="v87Title" maxlength="60" placeholder="例如：今天老师布置的词汇"></label></div><p id="v87Info" role="status"></p><div class="actions"><button type="button" class="primary" id="v87Study">只背这份</button><button type="button" id="v87Test">检查全部</button><button type="button" id="v87Missed">重练错词</button><button type="button" id="v87Normal">普通词库</button></div><details id="v88TeacherImport"><summary>新建 / 导入词汇（支持拍照文字）</summary><p class="muted">每行 英文或词组 | 中文。已有英文可尝试从内置词库补全中文；核对后再导入。输入新词表名称可新建，不填则添加到所选词表。</p><textarea id="v87Text" placeholder="take notes | 记笔记&#10;make progress | 取得进步"></textarea><div class="actions"><button type="button" id="v87Import" class="primary">导入到老师词表</button><button type="button" id="v87PhotoHelp">拍照录入说明</button></div><div id="v87PhotoBox" class="v87Photo" hidden><p>可在手机相册使用提取文字，或把照片发给 ChatGPT，复制识别后的中英词表到上方。请核对手写或模糊内容。</p><button type="button" id="v87CopyPrompt">复制照片识别指令</button> <a href="https://chatgpt.com/" target="_blank" rel="noopener">打开 ChatGPT ↗</a><div id="v87NativeOCR" hidden><label class="field">浏览器支持时直接识别图片<input id="v87Image" type="file" accept="image/*"></label><button type="button" id="v87OCR">识别图片文字</button></div></div><p id="v87ImportStatus" class="status" role="status"></p></details>';
 stage.before(teacher);
 const listSelect=$('v87List'),title=$('v87Title'),input=$('v87Text'),message=$('v87ImportStatus'),info=$('v87Info');let pendingImport=null;let normalMode=mode.value;try{normalMode=localStorage.getItem('yyki-v87-normal-mode')||normalMode}catch(e){}
 function data(){let x=db.teacherV87;if(!x||!Array.isArray(x.lists))db.teacherV87={lists:[],selected:'',active:false};return db.teacherV87}
@@ -334,5 +334,5 @@ $('lab').firstElementChild.append(links);
 const v7links=$('v7links');if(v7links){const link=document.createElement('a');link.className='action';link.href='https://www.zipielts.com/library';link.target='_blank';link.rel='noopener';link.textContent='口语题库 ↗';v7links.append(link)}
 const prefs=$('v7WordPrefs');if(prefs){const p=document.createElement('p');p.className='muted';p.textContent='已新增 '+added+' 个词组；词组分类共 '+phraseCount+' 项（含原有词组）。老师词表不受普通每日新词上限限制。';prefs.append(p)}
 refresh();if(data().active&&selected()){deck.value='teacher-v87';const l=selected();mode.value=l.round?.kind==='study'?'flip':'quiz';mode.onchange()}else renderWord();
-window.yykiV87={phrases:phraseCount,addedPhrases:added,parse};
+window.yykiV87={phrases:phraseCount,addedPhrases:added,parse,getLists:()=>data().lists,selected:()=>selected()};
 })();
