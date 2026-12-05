@@ -55,7 +55,8 @@ window.yykiV8={atlas:atlas.length,words:base.length,clips:Object.keys(audio).len
 })();
 
 
-/* V8.2: side controls for tablet / stylus vocabulary practice. */
+
+/* V8.3: mirrored, compact, single-hand stylus controls. */
 (function(){
 const panel=$('words'), flash=panel.querySelector('.flash'), ratings=$('ratings');
 const pronounce=$('pronounce'), reveal=$('reveal'), again=$('again'), good=$('good');
@@ -64,57 +65,74 @@ if(!flash||!ratings||!pronounce||!reveal||!again||!good||!status||!audioBox||$('
 const style=document.createElement('style');
 style.textContent=`
 main:has(#words.active){max-width:1500px}
-#words #v9WordStage{display:grid;grid-template-columns:minmax(112px,15%) minmax(0,1fr) minmax(112px,15%);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
-#words .v9WordRail{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;position:sticky;top:76px;min-width:0}
-#words .v9WordRail.left{grid-area:left}#words .v9WordRail.right{grid-area:right}
+#words #v9WordStage{display:grid;grid-template-columns:clamp(148px,17vw,202px) minmax(0,1fr) clamp(148px,17vw,202px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:72px}
+#words .v9WordRail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:sticky;top:76px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip play" "good again" "daily ielts" "slow stop"}
+#words .v9WordRail.right{grid-area:right;grid-template-areas:"play flip" "again good" "ielts daily" "stop slow"}
 #words #v9WordCenter{grid-area:center;min-width:0}
-#words .v9WordRail button{width:100%;min-width:0;min-height:60px;margin:0;padding:10px 5px;line-height:1.35;font-size:clamp(13px,1.4vw,17px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#words .v9WordRail #again{border-color:#c78851}
-#words .v9WordRail #good{background:#187451;color:white;border-color:#187451}
-#words .v9WordRail button:disabled{opacity:.36;cursor:default}
-#words #v9WordStage .flash{min-height:clamp(240px,36vh,330px);padding:20px 14px}
-#words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%}
+#words .v9WordRail button{width:100%;min-width:0;min-height:46px;margin:0;padding:6px 2px;line-height:1.25;font-size:clamp(12px,1.1vw,15px);font-weight:700;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words .v9WordRail [data-word-action=flip]{grid-area:flip}
+#words .v9WordRail [data-word-action=play]{grid-area:play}
+#words .v9WordRail [data-word-action=good]{grid-area:good;background:#187451;color:white;border-color:#187451}
+#words .v9WordRail [data-word-action=again]{grid-area:again;border-color:#c78851}
+#words .v9WordRail [data-word-action=daily]{grid-area:daily}
+#words .v9WordRail [data-word-action=ielts]{grid-area:ielts}
+#words .v9WordRail [data-word-action=slow]{grid-area:slow}
+#words .v9WordRail [data-word-action=stop]{grid-area:stop}
+#words .v9WordRail button:disabled{opacity:.38;cursor:default}
+#words #v9WordStage .flash{height:clamp(240px,37vh,350px);min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:16px 12px;scrollbar-width:thin;scrollbar-gutter:stable}
+#words #v9WordStage .flash:not(.v9Flipped){display:flex;justify-content:center}
+#words #v9WordStage #wordText{overflow-wrap:anywhere;max-width:100%;line-height:1.2}
 #words #v9WordStage #wordAnswer{width:100%;min-width:0}
 #words #v9WordStage #v8Details{overflow-wrap:anywhere}
 #words #v9WordCenter #v7Example,#words #v9WordCenter #v8Details>button,#words #ratings{display:none!important}
 #words #v9WordCenter #v7audioBox #v7Stop,#words #v9WordCenter #v7audioBox #v7Replay,#words #v9WordCenter #v7audioBox #v7Slow{display:none!important}
 #words #v9WordCenter #v7audioBox audio{max-width:100%}
 #words #v9WordCenter #wordStatus{min-height:24px;overflow-wrap:anywhere}
-@media(max-width:650px) and (orientation:portrait){
-#words #v9WordStage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"center center" "left right";gap:8px}
-#words .v9WordRail{position:static;gap:8px}
-#words .v9WordRail button{min-height:52px;font-size:15px}
-#words #v9WordStage .flash{min-height:190px;padding:15px 10px}
+@media(max-width:690px){
+#words #v9WordStage{grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "right";gap:8px}
+#words .v9WordRail.left{display:none}
+#words .v9WordRail.right{position:static;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"play flip again good" "slow stop ielts daily";gap:6px}
+#words .v9WordRail button{min-height:46px;font-size:13px}
+#words #v9WordStage .flash{height:clamp(205px,38vh,310px);padding:12px 8px}
 }
-@media(max-height:460px) and (orientation:landscape){#words .v9WordRail{top:60px;gap:5px}#words .v9WordRail button{min-height:44px;padding:6px 3px}#words #v9WordStage{scroll-margin-top:60px}}
+@media(max-height:460px) and (min-width:691px){#words .v9WordRail{top:60px;gap:4px;padding:4px}#words .v9WordRail button{min-height:40px;font-size:12px}#words #v9WordStage{scroll-margin-top:60px}#words #v9WordStage .flash{height:210px}}
 `;
 document.head.append(style);
 const stage=document.createElement('div');stage.id='v9WordStage';
 const center=document.createElement('div');center.id='v9WordCenter';
-const left=document.createElement('div');left.className='v9WordRail left';left.setAttribute('role','group');left.setAttribute('aria-label','左侧单词操作');
-const right=document.createElement('div');right.className='v9WordRail right';right.setAttribute('role','group');right.setAttribute('aria-label','右侧单词操作');
+const left=document.createElement('div');left.className='v9WordRail left';left.setAttribute('role','group');left.setAttribute('aria-label','左手完整单词操作');
+const right=document.createElement('div');right.className='v9WordRail right';right.setAttribute('role','group');right.setAttribute('aria-label','右手完整单词操作');
 flash.before(stage);stage.append(left,center,right);center.append(flash,status);
 const originalRow=pronounce.parentElement;
-left.append(pronounce,again);right.append(reveal,good);
+const controls={flip:reveal,play:pronounce,good,again};
+function make(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
+controls.slow=make('慢速',()=>{if(!current)return;if(!audioBox.hidden&&audioBox.parentElement===center)$('v7Slow').click();else window.yykiPlay?.(current.en,'word','local',true)});
+controls.stop=make('停止',()=>{$('v7Stop').click()});
+controls.daily=make('日常例句',()=>{if(current?.ex&&!$('wordAnswer').hidden)window.yykiPlay?.(current.ex,'example')});
+controls.ielts=make('雅思例句',()=>{if(current?.atlas?.[9]&&!$('wordAnswer').hidden)window.yykiPlay?.(current.atlas[9],'example')});
+const labels={flip:'翻卡',play:'发音',good:'记住了',again:'没记住',daily:'日常例句',ielts:'雅思例句',slow:'慢速',stop:'停止'};
+const clones={};
+for(const key of Object.keys(labels)){
+ const b=controls[key];b.dataset.wordAction=key;b.textContent=labels[key];left.append(b);
+ const c=make(labels[key],()=>{if(!b.disabled)b.click()});c.dataset.wordAction=key;c.id='v83Right-'+key;c.className=b.className;right.append(c);clones[key]=c;
+}
 if(originalRow&&!originalRow.children.length)originalRow.remove();
-function make(id,label,fn){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=fn;return b}
-const slow=make('v9WordSlow','慢速重听',()=>{if(!current)return;if(!audioBox.hidden&&audioBox.parentElement===center)$('v7Slow').click();else window.yykiPlay?.(current.en,'word','local',true)});
-const stop=make('v9WordStop','停止播放',()=>{$('v7Stop').click()});
-const example=make('v9WordExample','听日常例句',()=>{if(current?.ex&&!$('wordAnswer').hidden)window.yykiPlay?.(current.ex,'example')});
-const ielts=make('v9WordIELTS','听雅思例句',()=>{if(current?.atlas?.[9]&&!$('wordAnswer').hidden)window.yykiPlay?.(current.atlas[9],'example')});
-left.append(slow,stop);right.append(example,ielts);
-const brief=stage.previousElementSibling;if(brief?.matches('p.muted'))brief.textContent='左边发音和没记住，右边翻卡和记住了。先翻卡，再评分。';
+const brief=stage.previousElementSibling;if(brief?.matches('p.muted'))brief.textContent='左右完全对称，任选一侧即可完成背词。翻卡后评分；长释义在卡片内滚动。';
 function sync(){
  const available=!!current, flipped=available&&!ratings.hidden&&!$('wordAnswer').hidden;
- pronounce.textContent='单词发音';reveal.textContent=flipped?'已翻卡 · 看释义':'翻卡 · 看释义';again.textContent='没记住';good.textContent='记住了';
- pronounce.disabled=!available;reveal.disabled=!available||flipped;again.disabled=!flipped;good.disabled=!flipped;
- slow.disabled=!available;stop.disabled=!available;
- example.disabled=!flipped||!current?.ex;ielts.disabled=!flipped||!current?.atlas?.[9];
+ const disabled={flip:!available||flipped,play:!available,good:!flipped,again:!flipped,daily:!flipped||!current?.ex,ielts:!flipped||!current?.atlas?.[9],slow:!available,stop:!available};
+ flash.classList.toggle('v9Flipped',flipped);
+ for(const key of Object.keys(labels)){
+  const label=key==='flip'&&flipped?'已翻卡':labels[key];
+  controls[key].textContent=clones[key].textContent=label;
+  controls[key].disabled=clones[key].disabled=disabled[key];
+ }
 }
-const oldRender=renderWord;renderWord=function(){oldRender();sync()};
-const oldReveal=reveal.onclick;reveal.onclick=function(e){oldReveal.call(this,e);sync()};
+const oldRender=renderWord;renderWord=function(){oldRender();flash.scrollTop=0;sync()};
+const oldReveal=reveal.onclick;reveal.onclick=function(e){oldReveal.call(this,e);flash.scrollTop=0;sync()};
 function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top, navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
 sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.2';
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.3';
 })();
