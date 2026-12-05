@@ -65,18 +65,18 @@ if(!flash||!ratings||!reveal||!again||!good||!pronounce||!answer||!status||!pref
 const style=document.createElement('style');
 style.textContent=`
 main:has(#words.active){max-width:1500px}
-#words #v9WordStage{display:grid;grid-template-columns:clamp(142px,16vw,190px) minmax(0,1fr) clamp(142px,16vw,190px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
+#words #v9WordStage{display:grid;grid-template-columns:clamp(108px,12vw,152px) minmax(0,1fr) clamp(108px,12vw,152px);grid-template-areas:"left center right";gap:12px;align-items:start;scroll-margin-top:76px}
 #words #v9WordCenter{grid-area:center;min-width:0}
-#words .v9WordRail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:sticky;top:76px;margin-top:32px;min-width:0}
-#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip flip" "good again"}
-#words .v9WordRail.right{grid-area:right;grid-template-areas:"flip flip" "again good"}
-#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:52px;margin:0;padding:8px 3px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#words .v9WordRail{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:sticky;top:76px;margin-top:24px;min-width:0}
+#words .v9WordRail.left{grid-area:left;grid-template-areas:"flip" "good" "again"}
+#words .v9WordRail.right{grid-area:right;grid-template-areas:"flip" "good" "again"}
+#words #v9WordStage .v9WordRail button{width:100%;min-width:0;min-height:54px;margin:0;padding:8px 3px;font-size:clamp(13px,1.2vw,16px);line-height:1.3;font-weight:700;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #words .v9WordRail [data-word-action=flip]{grid-area:flip}
 #words .v9WordRail [data-word-action=good]{grid-area:good;background:var(--green);color:white;border-color:var(--green)}
 #words .v9WordRail [data-word-action=again]{grid-area:again}
 #words .v9WordRail button:disabled{opacity:.4;cursor:default}
-#words #v9WordStage.v84Quiz .v9WordRail.left{grid-template-areas:"a b" "c next"}
-#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-areas:"b a" "next c"}
+#words #v9WordStage.v84Quiz .v9WordRail.left{grid-template-areas:"a" "b" "c" "next"}
+#words #v9WordStage.v84Quiz .v9WordRail.right{grid-template-areas:"a" "b" "c" "next"}
 #words .v9WordRail [data-word-action=a]{grid-area:a}
 #words .v9WordRail [data-word-action=b]{grid-area:b}
 #words .v9WordRail [data-word-action=c]{grid-area:c}
@@ -197,5 +197,5 @@ modeSelect.onchange=()=>{mode=modeSelect.value;try{localStorage.setItem('yyki-wo
 function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top,navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
 prepareOptions();sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.4';
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.5';
 })();
