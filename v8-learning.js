@@ -221,7 +221,7 @@ modeSelect.onchange=()=>{mode=modeSelect.value;try{localStorage.setItem('yyki-wo
 function returnToCard(){requestAnimationFrame(()=>{if(!panel.classList.contains('active'))return;const top=stage.getBoundingClientRect().top,navBottom=document.querySelector('nav').getBoundingClientRect().bottom;if(top<navBottom||top>innerHeight-120)stage.scrollIntoView({block:'start',behavior:'auto'})})}
 again.addEventListener('click',returnToCard);good.addEventListener('click',returnToCard);
 prepareOptions();sync();
-document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.8';
+document.querySelector('.eyebrow').textContent='YYKI · IELTS STUDY CENTER / V8.9';
 })();
 
 
@@ -460,4 +460,54 @@ document.addEventListener('click',e=>{if(e.target.closest?.('#pronounce,#v84Righ
 window.addEventListener('pagehide',e=>{if(building)cancel();if(!e.persisted&&url)URL.revokeObjectURL(url)});
 refreshSources();
 window.yykiV88={monoPCM,buildWav,getPool,selection};
+})();
+
+
+/* V8.9: import personal wordbook files without publishing user materials. */
+(function(){
+const teacher=$('v87Teacher'),api=window.yykiV87;if(!teacher||!api||$('v89ImportFile'))return;
+const wrap=document.createElement('div');wrap.style.cssText='margin:10px 0;padding:10px 0;border-top:1px solid var(--line)';
+wrap.innerHTML='<label class="field">导入单词书文件（JSON）<input id="v89ImportFile" type="file" accept=".json,application/json"></label><button type="button" class="primary" id="v89ImportBooks">导入文件</button><p id="v89ImportStatus" class="status" role="status" aria-live="polite"></p>';
+const target=$('v88TeacherImport');if(target)target.before(wrap);else teacher.append(wrap);
+const input=$('v89ImportFile'),button=$('v89ImportBooks'),msg=$('v89ImportStatus');
+function checked(payload){
+ if(!payload||payload.format!=='yyki-wordbooks-v1'||!Array.isArray(payload.books)||!payload.books.length||payload.books.length>40)throw Error('不是有效的 yyki 单词书文件');
+ let total=0;const ids=new Set(),itemIds=new Set();
+ return payload.books.map(b=>{
+  if(!b||typeof b.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(b.id)||ids.has(b.id)||typeof b.title!=='string'||!b.title.trim()||b.title.length>100||!Array.isArray(b.items)||!b.items.length)throw Error('词书格式有误');
+  ids.add(b.id);total+=b.items.length;if(total>15000)throw Error('一次导入最多15000个词条');
+  const items=b.items.map(w=>{
+   if(!w||typeof w.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(w.id)||itemIds.has(w.id)||typeof w.en!=='string'||!w.en.trim()||w.en.length>100||typeof w.zh!=='string'||!w.zh.trim()||w.zh.length>300)throw Error('存在无效或重复词条编号');
+   itemIds.add(w.id);
+   return {id:w.id,en:w.en.trim(),zh:w.zh.trim(),ex:typeof w.ex==='string'?w.ex.slice(0,600):'',pos:typeof w.pos==='string'?w.pos.slice(0,40):'',priority:['A','B','C'].includes(w.priority)?w.priority:'',groups:['自定义单词书']};
+  });
+  return {id:b.id,title:b.title.trim(),items};
+ });
+}
+function mergeBooks(books,lists){
+ let added=0,existing=0;
+ for(const b of books){
+  let l=lists.find(x=>x.id===b.id);
+  if(!l){l={id:b.id,title:b.title,items:[],missed:{},round:null};lists.push(l)}
+  const known=new Set(l.items.map(w=>w.id));
+  for(const w of b.items){if(known.has(w.id)){existing++;continue}l.items.push(w);known.add(w.id);added++}
+ }
+ return {added,existing};
+}
+button.onclick=async()=>{
+ const file=input.files?.[0];if(!file){msg.textContent='请先选择下载好的单词书 JSON 文件。';return}
+ if(file.size>12*1024*1024){msg.textContent='文件过大，请分批导入。';return}
+ button.disabled=true;
+ try{
+  const books=checked(JSON.parse(await file.text()));const lists=api.getLists();const result=mergeBooks(books,lists);
+  db.teacherV87.selected=books[0].id;save();renderWord();
+  const select=$('v87List');select.value=books[0].id;select.onchange();
+  msg.textContent='导入完成：'+books.length+' 份词书，新增 '+result.added+' 条，已存在 '+result.existing+' 条。原学习进度保留。请选择词书后点击“只背这份”或“检查全部”。';
+  input.value='';
+ }catch(e){msg.textContent='导入未完成：'+e.message}
+ finally{button.disabled=false}
+};
+const oldRender=renderWord;renderWord=function(){oldRender();if($('deckSelect').value==='teacher-v87'&&current&&(current.pos||current.priority)){$('wordType').textContent=[api.selected()?.title,current.pos,current.priority?current.priority+'级':''].filter(Boolean).join(' · ')}};
+renderWord();
+window.yykiV89={checked,mergeBooks};
 })();
